@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NAVAL STRIKE: 1971</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;color:#c8d4c0;font-family:'Courier New',monospace;height:100vh;overflow:hidden;user-select:none;}
+body::after{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.06) 0px,rgba(0,0,0,0.06) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9999;}
+
+/* ── LOADING ── */
+#screen-loading{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:100;}
+.logo-main{font-size:54px;font-weight:900;letter-spacing:14px;color:#e8e8e8;text-shadow:0 0 30px rgba(180,220,180,0.4);animation:flicker 8s infinite;}
+.logo-sub{font-size:15px;letter-spacing:8px;color:#6a8a6a;margin-top:-10px;}
+.logo-year{font-size:24px;letter-spacing:20px;color:#a0b890;margin-top:4px;}
+.load-bar-wrap{width:340px;height:6px;background:#1a1a1a;border:1px solid #2a3a2a;margin-top:10px;}
+.load-bar{height:100%;width:0;background:linear-gradient(90deg,#2a5a2a,#5aaa5a);transition:width 0.05s linear;}
+.load-label{font-size:12px;letter-spacing:4px;color:#4a6a4a;}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:0.96}94%{opacity:0.88}96%{opacity:0.95}}
+
+/* ── SIDE SELECT ── */
+#screen-side{position:fixed;inset:0;background:#020802;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;}
+.side-header{font-size:12px;letter-spacing:8px;color:#4a6a4a;text-align:center;}
+.side-title-main{font-size:30px;letter-spacing:8px;color:#c0d8b0;font-weight:700;text-align:center;}
+.side-cards{display:flex;gap:20px;}
+.side-card{width:290px;border:1px solid #1e3a1e;background:#030e03;padding:22px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:all 0.25s;}
+.side-card:hover{border-color:#4a8a4a;background:#071407;}
+.side-card-nation{font-size:11px;letter-spacing:6px;color:#4a7a4a;}
+.side-card-name{font-size:20px;letter-spacing:3px;color:#d0e8c0;font-weight:700;line-height:1.3;}
+.side-card-ship{font-size:13px;color:#5a8a5a;margin-top:2px;}
+.side-card-divider{border:none;border-top:1px solid #1a3a1a;}
+.side-card-role{font-size:13px;color:#7a9a6a;line-height:1.8;}
+.side-card-stat{font-size:12px;color:#5a7a5a;margin-top:4px;}
+.side-btn{margin-top:6px;background:transparent;border:1px solid #2a4a2a;color:#6a8a6a;font-family:'Courier New',monospace;font-size:12px;letter-spacing:4px;padding:9px;cursor:pointer;width:100%;transition:all 0.2s;}
+.side-card:hover .side-btn{border-color:#4a7a4a;color:#a0c890;background:#0a200a;}
+.side-vs{font-size:24px;color:#2a4a2a;align-self:center;margin-top:30px;}
+
+/* ── BRIEFING ── */
+#screen-briefing{position:fixed;inset:0;background:#050a05;display:none;flex-direction:column;padding:28px;gap:0;}
+.brief-header{width:100%;border-bottom:1px solid #2a4a2a;padding-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;}
+.brief-mission-label{font-size:12px;letter-spacing:5px;color:#4a7a4a;}
+.brief-mission-title{font-size:24px;letter-spacing:6px;color:#d4e8d4;font-weight:700;}
+.brief-mission-date{font-size:13px;color:#5a7a5a;letter-spacing:2px;}
+.brief-body{display:flex;gap:24px;width:100%;flex:1;min-height:0;}
+.brief-map{width:320px;min-width:320px;height:320px;background:#060e06;border:1px solid #1e3a1e;position:relative;overflow:hidden;flex-shrink:0;}
+.brief-map canvas{position:absolute;inset:0;}
+.brief-right{flex:1;display:flex;flex-direction:column;gap:14px;overflow:auto;}
+.brief-section-label{font-size:11px;letter-spacing:4px;color:#4a7a4a;border-bottom:1px solid #1a3a1a;padding-bottom:4px;margin-bottom:6px;}
+.brief-intel{font-size:13px;line-height:1.9;color:#a0b890;}
+.brief-objectives{list-style:none;}
+.brief-objectives li{font-size:13px;color:#c0d4c0;padding:5px 0;border-bottom:1px solid #0e1e0e;display:flex;align-items:center;gap:8px;}
+.brief-objectives li::before{content:'□';color:#4a8a4a;font-size:16px;}
+.brief-ship{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;}
+.brief-ship-stat{font-size:12px;color:#7a9a7a;}
+.brief-ship-val{font-size:12px;color:#c0d4b0;}
+.brief-btn{margin-top:auto;align-self:flex-start;background:transparent;border:1px solid #4a7a4a;color:#a0c890;font-family:'Courier New',monospace;font-size:14px;letter-spacing:4px;padding:10px 28px;cursor:pointer;transition:all 0.2s;}
+.brief-btn:hover{background:#1a3a1a;color:#c0e8b0;border-color:#6a9a6a;}
+
+/* ── GAME HUD ── */
+#screen-game{position:fixed;inset:0;background:#030803;display:none;flex-direction:column;}
+.hud-top{height:36px;background:#040c04;border-bottom:1px solid #1a2e1a;display:flex;align-items:center;padding:0 14px;gap:0;flex-shrink:0;}
+.hud-ship-name{font-size:15px;letter-spacing:4px;color:#c0d8b0;font-weight:700;min-width:200px;}
+.hud-divider{width:1px;background:#1e3a1e;height:18px;margin:0 14px;}
+.hud-mission{font-size:12px;letter-spacing:3px;color:#5a8a5a;flex:1;}
+.hud-side-badge{font-size:11px;letter-spacing:3px;padding:2px 8px;border:1px solid #2a4a2a;color:#6a9a6a;margin-right:10px;}
+.hud-time{font-size:13px;letter-spacing:2px;color:#7aaa7a;min-width:210px;text-align:right;}
+.game-body{display:flex;flex:1;overflow:hidden;}
+
+/* LEFT */
+.panel-left{width:214px;min-width:214px;background:#040c04;border-right:1px solid #1a2e1a;display:flex;flex-direction:column;padding:10px;}
+.panel-label{font-size:11px;letter-spacing:4px;color:#3a6a3a;border-bottom:1px solid #0e2a0e;padding-bottom:4px;margin-bottom:8px;}
+#radar-canvas{display:block;margin:0 auto;}
+.radar-legend{margin-top:6px;display:flex;flex-direction:column;gap:3px;}
+.legend-row{font-size:11px;color:#5a7a5a;display:flex;align-items:center;gap:5px;}
+.dot-f{color:#4aaa4a;}.dot-h{color:#aa4a4a;}.dot-u{color:#aaaa4a;}
+.tools-area{margin-top:12px;flex:1;overflow:auto;}
+.tool-btn{display:block;width:100%;text-align:left;background:transparent;border:1px solid #1a3a1a;color:#7a9a7a;font-family:'Courier New',monospace;font-size:12px;letter-spacing:2px;padding:5px 8px;margin-bottom:4px;cursor:pointer;transition:all 0.15s;}
+.tool-btn:hover{background:#0e2a0e;color:#a0c890;border-color:#3a6a3a;}
+.tool-btn.active-tool{background:#0a2a0a;border-color:#4a7a4a;color:#c0e0b0;}
+.tool-feedback{font-size:12px;color:#6a9a5a;margin-top:6px;line-height:1.6;min-height:36px;}
+
+/* CENTER */
+.panel-center{flex:1;display:flex;flex-direction:column;padding:14px 18px;gap:10px;overflow:hidden;}
+.situation-header{font-size:12px;letter-spacing:5px;color:#4a8a4a;border-bottom:1px solid #1a3a1a;padding-bottom:6px;}
+.situation-text{font-size:14px;line-height:2;color:#a8c0a0;flex:1;overflow-y:auto;max-height:260px;padding-right:6px;}
+.situation-text::-webkit-scrollbar{width:3px;}
+.situation-text::-webkit-scrollbar-track{background:#050e05;}
+.situation-text::-webkit-scrollbar-thumb{background:#2a4a2a;}
+.choices-area{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
+.choice-btn{background:#040e04;border:1px solid #2a4a2a;color:#90b080;font-family:'Courier New',monospace;font-size:13px;letter-spacing:1px;padding:9px 14px;cursor:pointer;text-align:left;transition:all 0.2s;line-height:1.5;}
+.choice-btn:hover{background:#0c2a0c;border-color:#4a8a4a;color:#b8d8a8;}
+.choice-btn:disabled{opacity:0.35;cursor:default;}
+.choice-label{color:#4a9a4a;font-size:11px;letter-spacing:3px;display:block;margin-bottom:2px;}
+.feedback-box{background:#040e04;border-left:2px solid #3a6a3a;padding:8px 12px;font-size:13px;color:#8aaa7a;line-height:1.7;display:none;}
+.feedback-box.visible{display:block;}
+.phase-tag{font-size:11px;letter-spacing:4px;color:#3a6a3a;}
+
+/* RIGHT */
+.panel-right{width:214px;min-width:214px;background:#040c04;border-left:1px solid #1a2e1a;display:flex;flex-direction:column;padding:10px;}
+.obj-item{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#6a8a6a;padding:5px 0;border-bottom:1px solid #0a1a0a;line-height:1.5;}
+.obj-item.done{color:#4aaa4a;text-decoration:line-through;opacity:0.7;}
+.obj-box{flex-shrink:0;font-size:14px;}
+.intel-box{margin-top:12px;font-size:12px;color:#5a7a5a;line-height:1.8;background:#020802;border:1px solid #0e2a0e;padding:8px;}
+
+/* BOTTOM HUD */
+.hud-bottom{height:48px;background:#040c04;border-top:1px solid #1a2e1a;display:flex;align-items:center;padding:0 14px;gap:20px;flex-shrink:0;}
+.stat-group{display:flex;align-items:center;gap:7px;}
+.stat-label{font-size:11px;letter-spacing:2px;color:#3a6a3a;min-width:44px;}
+.stat-track{width:80px;height:8px;background:#0a1a0a;border:1px solid #1a2e1a;}
+.stat-fill{height:100%;transition:width 0.4s ease;}
+.fill-hull{background:linear-gradient(90deg,#5a2a2a,#cc4444);}
+.fill-crew{background:linear-gradient(90deg,#2a4a2a,#44aa44);}
+.fill-ammo{background:linear-gradient(90deg,#4a4a2a,#aaaa44);}
+.fill-fuel{background:linear-gradient(90deg,#2a3a5a,#4488cc);}
+.stat-val{font-size:12px;color:#6a8a6a;min-width:26px;}
+.phase-info{margin-left:auto;font-size:11px;letter-spacing:3px;color:#3a5a3a;}
+
+/* RESULT */
+#screen-result{position:fixed;inset:0;background:#020502;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;}
+.result-header{font-size:12px;letter-spacing:8px;color:#4a6a4a;}
+.result-title{font-size:36px;letter-spacing:8px;font-weight:900;}
+.result-title.success{color:#4aaa4a;text-shadow:0 0 20px rgba(74,170,74,0.4);}
+.result-title.partial{color:#aaaa4a;text-shadow:0 0 20px rgba(170,170,74,0.4);}
+.result-title.fail{color:#aa4a4a;text-shadow:0 0 20px rgba(170,74,74,0.4);}
+.result-body{max-width:620px;font-size:14px;line-height:2;color:#8aaa7a;text-align:center;}
+.result-stats{display:flex;gap:28px;margin-top:8px;}
+.result-stat{text-align:center;}
+.result-stat-val{font-size:30px;color:#c0d8b0;}
+.result-stat-label{font-size:11px;letter-spacing:3px;color:#4a6a4a;}
+.result-history{max-width:640px;font-size:13px;color:#6a8a6a;line-height:1.9;border-left:2px solid #2a4a2a;padding:10px 16px;margin-top:4px;font-style:italic;}
+.result-btn{background:transparent;border:1px solid #4a7a4a;color:#a0c890;font-family:'Courier New',monospace;font-size:14px;letter-spacing:4px;padding:10px 28px;cursor:pointer;margin-top:8px;}
+.result-btn:hover{background:#1a3a1a;}
+
+/* ── CAMPAIGN SELECT ── */
+#screen-campaign{position:fixed;inset:0;background:#020802;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;}
+.camp-header{font-size:12px;letter-spacing:8px;color:#4a6a4a;text-align:center;}
+.camp-title{font-size:28px;letter-spacing:8px;color:#c0d8b0;font-weight:700;text-align:center;margin-bottom:4px;}
+.camp-cards{display:flex;gap:20px;}
+.camp-card{width:310px;border:1px solid #1e3a1e;background:#030e03;padding:20px 22px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:all 0.25s;position:relative;}
+.camp-card:hover{border-color:#4a8a4a;background:#071407;}
+.camp-num{font-size:11px;letter-spacing:5px;color:#3a6a3a;}
+.camp-name{font-size:19px;letter-spacing:4px;color:#d0e8c0;font-weight:700;}
+.camp-date{font-size:12px;color:#5a8a5a;letter-spacing:2px;margin-top:-4px;}
+.camp-divider{border:none;border-top:1px solid #1a3a1a;margin:2px 0;}
+.camp-desc{font-size:13px;color:#7a9a6a;line-height:1.8;}
+.camp-tag{font-size:11px;letter-spacing:3px;color:#4a7a4a;margin-top:2px;}
+.camp-btn{margin-top:6px;background:transparent;border:1px solid #2a4a2a;color:#6a8a6a;font-family:'Courier New',monospace;font-size:12px;letter-spacing:4px;padding:9px;cursor:pointer;width:100%;transition:all 0.2s;}
+.camp-card:hover .camp-btn{border-color:#4a7a4a;color:#a0c890;background:#0a200a;}
+.camp-locked{opacity:0.38;cursor:default;pointer-events:none;}
+.camp-locked .camp-btn{cursor:default;}
+.camp-lock-badge{position:absolute;top:14px;right:16px;font-size:11px;letter-spacing:3px;color:#3a5a3a;border:1px solid #1a3a1a;padding:2px 7px;}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="screen-loading">
+  <div class="logo-main">NAVAL STRIKE</div>
+  <div class="logo-year">· 1965 – 1971 ·</div>
+  <div class="logo-sub">INDO-PAKISTAN NAVAL CAMPAIGNS</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-label" id="load-label">INITIALISING TACTICAL SYSTEMS...</div>
+</div>
+
+<!-- CAMPAIGN SELECT -->
+<div id="screen-campaign" style="display:none;flex-direction:column;">
+  <div class="camp-header">SELECT CAMPAIGN</div>
+  <div class="camp-title">CHOOSE YOUR WAR</div>
+  <div class="camp-cards">
+    <div class="camp-card" onclick="selectCampaign('dwarka')">
+      <div class="camp-num">MISSION 01</div>
+      <div class="camp-name">OPERATION DWARKA</div>
+      <div class="camp-date">SEPTEMBER 7, 1965 · ARABIAN SEA</div>
+      <hr class="camp-divider">
+      <div class="camp-desc">Pakistan's 7-ship destroyer squadron bombards Dwarka's radar station. India's navy sits in port. A night that will define the next six years.</div>
+      <div class="camp-tag">SURFACE WARFARE · WESTERN THEATRE</div>
+      <button class="camp-btn">▶ PLAY MISSION 01</button>
+    </div>
+    <div class="camp-card" onclick="selectCampaign('ghazi')">
+      <div class="camp-num">MISSION 02</div>
+      <div class="camp-name">OPERATION GHOST HUNT</div>
+      <div class="camp-date">NOVEMBER–DECEMBER 1971 · BAY OF BENGAL</div>
+      <hr class="camp-divider">
+      <div class="camp-desc">India's carrier INS Vikrant must be protected — or sunk. PNS Ghazi hunts. INS Rajput traps. One submarine. One carrier. One war.</div>
+      <div class="camp-tag">SUBMARINE WARFARE · EASTERN THEATRE</div>
+      <button class="camp-btn">▶ PLAY MISSION 02</button>
+    </div>
+    <div class="camp-card" onclick="selectCampaign('trident')">
+      <div class="camp-num">MISSION 03</div>
+      <div class="camp-name">OPERATION TRIDENT</div>
+      <div class="camp-date">DECEMBER 4–5, 1971 · ARABIAN SEA</div>
+      <hr class="camp-divider">
+      <div class="camp-desc">Three missile boats. Twelve P-15 Termit missiles. Target: Karachi harbour. The first anti-ship missile strike in South Asian history — and Pakistan never saw it coming.</div>
+      <div class="camp-tag">MISSILE WARFARE · WESTERN THEATRE</div>
+      <button class="camp-btn">▶ PLAY MISSION 03</button>
+    </div>
+    <div class="camp-card" onclick="selectCampaign('hangor')">
+      <div class="camp-num">MISSION 04</div>
+      <div class="camp-name">OPERATION LAST WATCH</div>
+      <div class="camp-date">DECEMBER 9, 1971 · ARABIAN SEA</div>
+      <hr class="camp-divider">
+      <div class="camp-desc">PNS Hangor tracks two Indian frigates for three days. Two torpedoes. INS Kukri sinks in 90 seconds. 127 men lost. The first submarine kill in Asian waters since the Second World War.</div>
+      <div class="camp-tag">SUBMARINE WARFARE · WESTERN THEATRE</div>
+      <button class="camp-btn">▶ PLAY MISSION 04</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDE SELECT -->
+<div id="screen-side" style="display:none;flex-direction:column;">
+  <div class="side-header">SELECT YOUR ALLEGIANCE</div>
+  <div class="side-title-main">OPERATION: GHOST HUNT</div>
+  <div class="side-cards">
+    <div class="side-card" onclick="selectSide('india')">
+      <div class="side-card-nation">🇮🇳 INDIAN NAVY — WESTERN FLEET</div>
+      <div class="side-card-name">INS RAJPUT</div>
+      <div class="side-card-ship">Type 14 Blackwood-class ASW Frigate</div>
+      <hr class="side-card-divider">
+      <div class="side-card-role">Protect INS Vikrant from Pakistani submarine PNS Ghazi. Run the deception. Lay the trap. Hunt the hunter.</div>
+      <div class="side-card-stat">Armament: Depth charges · ASW mortars · 4.5in guns · Sonar suite</div>
+      <div class="side-card-stat">Crew: 150 officers &amp; men</div>
+      <button class="side-btn">▶ PLAY AS INDIA</button>
+    </div>
+    <div class="side-vs">⚔</div>
+    <div class="side-card" onclick="selectSide('pakistan')">
+      <div class="side-card-nation">🇵🇰 PAKISTAN NAVY</div>
+      <div class="side-card-name">PNS GHAZI</div>
+      <div class="side-card-ship">Tench-class diesel-electric submarine (ex-USS Diablo)</div>
+      <hr class="side-card-divider">
+      <div class="side-card-role">Slip into the Bay of Bengal undetected. Find INS Vikrant — India's only aircraft carrier. Put her on the bottom.</div>
+      <div class="side-card-stat">Armament: 10 × Mk.14 / Mk.37 torpedoes</div>
+      <div class="side-card-stat">Crew: 85 officers &amp; men</div>
+      <button class="side-btn">▶ PLAY AS PAKISTAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRIEFING -->
+<div id="screen-briefing" style="display:none;flex-direction:column;">
+  <div class="brief-header">
+    <div>
+      <div class="brief-mission-label" id="brief-label">MISSION 01</div>
+      <div class="brief-mission-title" id="brief-title">OPERATION: GHOST HUNT</div>
+    </div>
+    <div class="brief-mission-date" id="brief-date">NOVEMBER 1971 — BAY OF BENGAL</div>
+  </div>
+  <div class="brief-body">
+    <div class="brief-map"><canvas id="map-canvas" width="320" height="320"></canvas></div>
+    <div class="brief-right">
+      <div>
+        <div class="brief-section-label">MISSION INTEL</div>
+        <div class="brief-intel" id="brief-intel"></div>
+      </div>
+      <div>
+        <div class="brief-section-label">MISSION OBJECTIVES</div>
+        <ul class="brief-objectives" id="brief-objectives"></ul>
+      </div>
+      <div>
+        <div class="brief-section-label" id="brief-ship-label">YOUR VESSEL</div>
+        <div class="brief-ship" id="brief-ship"></div>
+      </div>
+      <button class="brief-btn" onclick="startGame()">▶ BEGIN MISSION</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" style="display:none;flex-direction:column;">
+  <div class="hud-top">
+    <div class="hud-ship-name" id="hud-ship">—</div>
+    <div class="hud-divider"></div>
+    <div class="hud-mission" id="hud-mission">—</div>
+    <div class="hud-side-badge" id="hud-badge">—</div>
+    <div class="hud-time" id="hud-time">—</div>
+    <button id="amb-btn" onclick="AMB.toggle()" title="Toggle ambient sound" style="background:transparent;border:1px solid #1a3a1a;color:#4a7a4a;font-size:15px;padding:2px 8px;cursor:pointer;margin-left:10px;font-family:inherit;">&#128266;</button>
+  </div>
+  <div class="game-body">
+    <div class="panel-left">
+      <div class="panel-label">TACTICAL DISPLAY</div>
+      <canvas id="radar-canvas" width="190" height="190"></canvas>
+      <div class="radar-legend">
+        <div class="legend-row"><span class="dot-f">●</span> FRIENDLY</div>
+        <div class="legend-row"><span class="dot-h">●</span> HOSTILE</div>
+        <div class="legend-row"><span class="dot-u">●</span> UNKNOWN</div>
+      </div>
+      <div class="tools-area">
+        <div class="panel-label" style="margin-top:10px;">SYSTEMS</div>
+        <div id="tools-list"></div>
+        <div class="tool-feedback" id="tool-feedback"></div>
+      </div>
+    </div>
+    <div class="panel-center">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="situation-header" id="sit-header">SITUATION REPORT</div>
+        <div class="phase-tag" id="phase-tag"></div>
+      </div>
+      <div class="situation-text" id="sit-text"></div>
+      <div class="choices-area" id="choices-area"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+    </div>
+    <div class="panel-right">
+      <div class="panel-label">MISSION OBJECTIVES</div>
+      <div id="obj-list"></div>
+      <div class="intel-box" id="intel-box"></div>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div class="stat-group">
+      <div class="stat-label">HULL</div>
+      <div class="stat-track"><div class="stat-fill fill-hull" id="bar-hull" style="width:100%"></div></div>
+      <div class="stat-val" id="val-hull">100</div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-label">CREW</div>
+      <div class="stat-track"><div class="stat-fill fill-crew" id="bar-crew" style="width:100%"></div></div>
+      <div class="stat-val" id="val-crew">100</div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-label" id="lbl-ammo">TORPS</div>
+      <div class="stat-track"><div class="stat-fill fill-ammo" id="bar-ammo" style="width:100%"></div></div>
+      <div class="stat-val" id="val-ammo">10</div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-label" id="lbl-fuel">BATTERY</div>
+      <div class="stat-track"><div class="stat-fill fill-fuel" id="bar-fuel" style="width:100%"></div></div>
+      <div class="stat-val" id="val-fuel">100</div>
+    </div>
+    <div class="phase-info" id="phase-info">PHASE 1 / 5</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;">
+  <div class="result-header">MISSION CONCLUDED</div>
+  <div class="result-title" id="res-title">—</div>
+  <div class="result-body" id="res-body"></div>
+  <div class="result-stats" id="res-stats"></div>
+  <div class="result-history" id="res-history"></div>
+  <button class="result-btn" onclick="location.reload()">↩ RETURN TO MENU</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SONAR ROOM AMBIENT  (real MP3, looped)
+// ═══════════════════════════════════════════════
+const AMB = (() => {
+  let _ctx = null, _osc = null, _gain = null;
+  let _muted = false, _started = false;
+
+  function _ensureCtx() {
+    if (!_ctx) {
+      _ctx  = new (window.AudioContext || window.webkitAudioContext)();
+      _gain = _ctx.createGain();
+      _gain.gain.value = 0.08;
+      _gain.connect(_ctx.destination);
+    }
+  }
+
+  function _ping() {
+    if (_muted || !_ctx) return;
+    const osc  = _ctx.createOscillator();
+    const env  = _ctx.createGain();
+    osc.type   = 'sine';
+    osc.frequency.value = 880;
+    env.gain.setValueAtTime(0.18, _ctx.currentTime);
+    env.gain.exponentialRampToValueAtTime(0.0001, _ctx.currentTime + 1.8);
+    osc.connect(env);
+    env.connect(_gain);
+    osc.start(_ctx.currentTime);
+    osc.stop(_ctx.currentTime + 1.8);
+    setTimeout(_ping, 3200 + Math.random() * 1400);
+  }
+
+  function start() {
+    if (_started) return;
+    _started = true;
+    _ensureCtx();
+    if (!_muted) _ping();
+  }
+
+  function toggle() {
+    _muted = !_muted;
+    const btn = document.getElementById('amb-btn');
+    if (btn) btn.textContent = _muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+    if (!_muted && _started) { _ensureCtx(); _ping(); }
+  }
+
+  return { start, toggle };
+})();
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let CURRENT_SIDE = null;
+let CURRENT_CAMPAIGN = 'ghazi';
+const S = {
+  hull:100, crew:100, ammo:10, fuel:100,
+  phase:0, flags:{}, objDone:[], radarContacts:[]
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  TOOLS
+// ═══════════════════════════════════════════════════════════════
+const TOOLS = {
+  'passive-sonar':  {label:'PASSIVE SONAR',    info:'Silent listening. Detects contacts by noise signature. Does not reveal your position.'},
+  'active-sonar':   {label:'ACTIVE SONAR',     info:'Active ping. Precise range and bearing — but the enemy will hear you immediately.'},
+  'targeting-sonar':{label:'TARGETING SONAR',  info:'Fire-control sonar. Active ping optimised for torpedo solution. Very loud.'},
+  'navigation':     {label:'NAVIGATION',        info:'Chart room. Current depth 45m, heading 025°, speed 6kts. ETA Visakhapatnam: 14hrs.'},
+  'radio':          {label:'RADIO/INTERCEPT',   info:'Monitoring Indian naval frequencies. Heavy traffic on 4625 kHz consistent with carrier ops.'},
+  'periscope':      {label:'PERISCOPE',         info:'Raised to 18m. Low sea state. Two surface contacts visible bearing north-north-east.'},
+  'torpedo-ctrl':   {label:'TORPEDO CONTROL',   info:'Tubes 1–4 loaded. Mk.14 warm-up: 90 seconds. Reliable solution requires range under 5nm.'},
+  'depth-charges':  {label:'DEPTH CHARGES',    info:'Pattern-drop capability. 26 charges remaining. Lethal radius 30m. Arming depth: 15m.'},
+  'asw-mortar':     {label:'ASW MORTAR (SQUID)',info:'Ahead-throwing triple mortar. Range 275m. Fires on sonar solution automatically.'},
+  'mine-ctrl':      {label:'MINE LAYER CTRL',  info:'Mk.VI influence mines. Laid at harbour approaches. Trigger depth: 12–35m. Arming delay: 4hrs.'},
+  'radio-decep':    {label:'DECEPTION RADIO',  info:'Broadcasting carrier-level emissions on Vikrant\'s known frequencies. Signal strength: HIGH.'},
+  'damage-ctrl':    {label:'DAMAGE CONTROL',   info:'Hull integrity nominal. Forward ballast tank responding slowly. Pump rate adequate.'},
+  'nav-plot':       {label:'NAVIGATION PLOT',  info:'Flotilla bearing 195°. Range to Dwarka: closing. Formation: line ahead, 400m spacing.'},
+  'radio-silence':  {label:'RADIO SILENCE',    info:'All transmitters LOCKED. No outbound traffic. Indian DF stations cannot track us.'},
+  'gun-ctrl':       {label:'GUN FIRE CONTROL', info:'Main battery trained 295°. Firing solution: READY. Target: Dwarka radar installation, bearing 005°.'},
+  'signals':        {label:'SIGNALS / COMMS',  info:'Monitoring 4625 kHz. Indian Naval HQ: routine traffic only. No emergency traffic. No alert.'},
+  'lookout':        {label:'LOOKOUT REPORTS',  info:'Horizon clear. No surface contacts. Coast visible bearing north. Gun flashes: none.'},
+  'damage-assess':  {label:'DAMAGE ASSESSMENT',info:'Radar installation: structural damage confirmed. Radar emissions: weakened but still present.'},
+  'fleet-status':   {label:'FLEET STATUS',     info:'2 frigates in Bombay harbour at readiness. Fuel: full. Crew: embarked. Awaiting orders.'},
+  'intel-desk':     {label:'INTELLIGENCE',     info:'Pakistani formation: 7 ships. Type: destroyers and light cruiser. Course 195°, speed 20kts.'},
+  'comms-log':      {label:'COMMUNICATIONS',   info:'Dwarka station: reporting impacts. IAF Jamnagar: night readiness. Naval HQ: no orders issued.'},
+  'radar-ops':      {label:'RADAR STATION',    info:'Surface contacts bearing 245\u00B0, range 68km, speed 42 knots. Contact count: 3. Classification: UNKNOWN. Closing fast.'},
+  'missile-ctrl':   {label:'P-15 FIRE CONTROL',info:'All four launchers armed. Target: bearing 022\u00B0, range 44km. Radar seeker: active. Firing solution: READY.'},
+  'fire-ctrl':      {label:'ACTIVE SEEKERS',   info:'Termit seekers hot. All twelve P-15 missiles locked on radar return. Final solution computed. Awaiting fire order.'}
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION DWARKA — PAKISTAN SIDE (25th Destroyer Squadron)
+// ═══════════════════════════════════════════════════════════════
+const DWARKA_PAK_OBJECTIVES = [
+  {id:'depart',   text:'Depart Karachi undetected'},
+  {id:'approach', text:'Reach Dwarka approaches'},
+  {id:'bombard',  text:'Bombard the radar installation'},
+  {id:'withdraw', text:'Withdraw before Indian response'}
+];
+
+const DWARKA_PAK_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'SEPT 6, 1965 — 19:00 PKT', header:'DEPARTURE — KARACHI HARBOUR',
+    text:`Seven warships of the Pakistan Navy's <b>25th Destroyer Squadron</b> ride at anchor as the sun drops below Karachi's horizon. Commodore S.M. Anwar's pennant flies from the mast of the lead destroyer. You command this force — the most powerful surface flotilla Pakistan has ever dispatched on a single strike mission.<br><br>
+Your orders are blunt: steam 320 kilometres south to the coastal town of <b>Dwarka</b> on India's Gujarat coast. Destroy the radar installation on the cliff above the town. Return before dawn. India's navy is not expected to respond — the 1965 war has been grinding along the Punjab border and the Indian Navy has shown no inclination for offensive action.<br><br>
+The political aim is as important as the military one: show India — and the world — that Pakistan controls the sea approaches. This will never be forgotten.`,
+    radar:[{x:0.4,y:0.2,type:'f',label:'FLOTILLA'},{x:0.5,y:0.85,type:'u',label:'DWARKA'}],
+    tools:['nav-plot','radio-silence','signals'],
+    intel:'Indian frigates: last reported Bombay, 500km south-east of Dwarka. IAF night readiness at Jamnagar. Pakistani DF silence: holding.',
+    choices:[
+      {label:'A — DEPART AT DUSK (19:00) — NIGHT APPROACH', desc:'Slower run. Arrive at Dwarka under full darkness at ~02:00. Maximum surprise.', fx:{fuel:-10}, flag:'dusk_depart', next:1,
+       fb:'The flotilla slips out of Karachi as darkness falls. Running lights off. Formation tightened to 400-metre spacing. The Arabian Sea is flat and black.'},
+      {label:'B — DEPART AFTER MIDNIGHT (00:30) — FAST RUN', desc:'Full speed at night. Arrive pre-dawn at ~04:30. Risk of discovery rising with daylight.', fx:{fuel:-20}, flag:'midnight_depart', next:1,
+       fb:'The squadron turns south at 25 knots. The bow wave hisses white in the darkness. A fast run means less time on the coast — but the sky begins to lighten near dawn.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'SEPT 7, 1965 — 02:30 PKT', header:'BEARING ON DWARKA — 50KM OUT',
+    text:`Fifty kilometres from Dwarka. The Gujarat coast is dark and silent. No Indian patrol craft. No aircraft. Your radar shows the distinctive radar mast at Dwarka pulsing steadily — it has not seen you.<br><br>
+Signals intercepts report no unusual Indian naval traffic. Either they have not detected you, or they have detected you and decided — as they did throughout this war — not to respond.<br><br>
+The flotilla is in line ahead formation. Seven ships. The guns are trained forward and the fire control teams are standing by. Dwarka's lights are just visible on the horizon — a small coastal town sleeping through the last peaceful hour it will know tonight.<br><br>
+The question is your angle of approach: close in for point-blank accuracy, or engage from a safer standoff distance.`,
+    radar:[{x:0.4,y:0.3,type:'f',label:'FLOTILLA'},{x:0.45,y:0.75,type:'h',label:'RADAR STN'},{x:0.6,y:0.7,type:'u',label:'DWARKA'}],
+    tools:['nav-plot','gun-ctrl','signals','lookout'],
+    intel:'Shore radar: active, bearing 005°, range 50km. Indian Navy traffic: routine. Indian Air Force: no change from night readiness.',
+    choices:[
+      {label:'A — CLOSE TO 5KM — MAXIMUM ACCURACY', desc:'Point-blank range. Guaranteed hits on the radar installation. Exposed to any shore batteries.', fx:{ammo:-5}, flag:'close_approach', next:2,
+       fb:'The flotilla turns northeast and closes the coast. At 5km the radar mast is visible through binoculars. The guns elevate. Every fire control officer has a perfect solution.'},
+      {label:'B — ENGAGE FROM 12KM STANDOFF', desc:'Lower accuracy — spread of shells across the hillside. Safer from any shore response.', fx:{ammo:-8}, flag:'standoff_approach', next:2,
+       fb:'At 12 kilometres the order goes out. The guns open up, throwing shell after shell at the hillside. The spread is wide — but the volume of fire is overwhelming.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'SEPT 7, 1965 — 02:47 PKT', header:'GUNS — FIRE FOR EFFECT',
+    text:`The night explodes. Seven ships firing simultaneously — the muzzle flashes strobing white across the black sea. The roar of the guns reaches Dwarka before the shells do. The radar installation on the cliff takes the first salvoes. Dust and debris erupts from the hillside.<br><br>
+For 23 minutes, the 25th Destroyer Squadron shells Dwarka. No Indian frigate leaves its dock. No aircraft scrambles. The shore battery at Dwarka — if there is one — remains silent. The Indian Navy is not coming.<br><br>
+Your fire control officer reports the radar is still transmitting, though the signal is weakened. The installation has taken structural hits but may not be destroyed. You can spend more time here — or you can withdraw while the darkness holds.`,
+    radar:[{x:0.4,y:0.3,type:'f',label:'FLOTILLA'},{x:0.45,y:0.75,type:'h',label:'TARGET'},{x:0.3,y:0.5,type:'u',label:'SMOKE'}],
+    tools:['gun-ctrl','damage-assess','signals','nav-plot'],
+    intel:'Radar emissions: weakened, still present. Shore battery: silent. Indian frigates: no movement. IAF Jamnagar: still on night readiness.',
+    choices:[
+      {label:'A — CEASE FIRE. WITHDRAW IMMEDIATELY.', desc:'Mission achieved. The radar is hit. Take the victory and go.', fx:{}, flag:'withdraw_clean', next:'result', fb:''},
+      {label:'B — EXECUTE SECOND PASS — FINISH THE JOB', desc:'One more close pass at 3km. Put the radar tower down for good. Risks IAF response.', fx:{ammo:-6, fuel:-10}, flag:'second_pass', next:3,
+       fb:'The flotilla turns back in. At 3 kilometres the guns reopen. A direct hit collapses the radar tower completely. But the delay has cost time — and dawn is not far away.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 4', time:'SEPT 7, 1965 — 03:22 PKT', header:'SECOND PASS — IAF SCRAMBLES',
+    text:`The radar tower at Dwarka is gone. A direct hit has toppled it from the hillside and it burns in the shallow water below the cliff. The mission is complete — more complete than Naval HQ dared hope.<br><br>
+But your signals officer cuts in: <b>Indian Air Force radar has gone active at Jamnagar. Two Hunter fighters are airborne.</b> Estimated intercept time: 18 minutes. You are 45km from the coast at current speed — not yet clear.<br><br>
+The Hawker Hunter is an effective ground-attack aircraft pressed into service for air defence. At low altitude over the sea at night, it is dangerous but not decisive. Your destroyers carry anti-aircraft guns. The question is whether to run or fight.`,
+    radar:[{x:0.4,y:0.35,type:'f',label:'FLOTILLA'},{x:0.8,y:0.1,type:'h',label:'IAF A/C'},{x:0.45,y:0.75,type:'u',label:'WRECKAGE'}],
+    tools:['nav-plot','gun-ctrl','signals','lookout'],
+    intel:'IAF aircraft: 2 × Hawker Hunter. Bearing 040°, range 95km. ETA intercept: 17 minutes. Flotilla speed: 25kts. Pakistani waters: 280km.',
+    choices:[
+      {label:'A — FULL SPEED — DISENGAGE IMMEDIATELY', desc:'Run for Karachi at 30 knots. Outpace the Hunters in the dark.', fx:{fuel:-15}, flag:'fast_withdraw', next:'result', fb:''},
+      {label:'B — HOLD COURSE — ENGAGE ANY AIRCRAFT WITH AA GUNS', desc:'The Hunters fly at night. Your AA crews are ready. Stand and fight.', fx:{hull:-20, crew:-15}, flag:'engaged_air', next:'result', fb:''}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION DWARKA — INDIA SIDE (Western Naval Command)
+// ═══════════════════════════════════════════════════════════════
+const DWARKA_IND_OBJECTIVES = [
+  {id:'intel',   text:'Confirm Pakistani naval threat'},
+  {id:'decide',  text:'Make the sortie decision'},
+  {id:'respond', text:'Execute naval response'},
+  {id:'report',  text:'Document for future action'}
+];
+
+const DWARKA_IND_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'SEPT 6, 1965 — 22:30 IST', header:'DUTY OFFICER — BOMBAY NAVAL BASE',
+    text:`The duty officer's phone rings at 22:30. A merchant vessel 80 kilometres west of Dwarka is reporting unusual naval activity — a large formation of Pakistani warships observed steaming south from Karachi.<br><br>
+The Indian coastal radar at Dwarka is painting contacts at long range but cannot confirm their identity. The 1965 war has been grinding along the Punjab border for three weeks. The navy has been largely uninvolved — and Naval HQ is comfortable with that arrangement.<br><br>
+You have two frigates at Bombay: <b>INS Godavari</b> and <b>INS Krishna</b>. Both are at routine readiness — not at sea, but crews are aboard. If the Pakistani formation is real and heading for Dwarka, they could arrive within four to five hours.<br><br>
+The intelligence is uncertain. The hour is late. How seriously do you take this?`,
+    radar:[{x:0.6,y:0.5,type:'f',label:'BOMBAY'},{x:0.2,y:0.3,type:'u',label:'CONTACTS?'},{x:0.3,y:0.2,type:'u',label:'DWARKA'}],
+    tools:['intel-desk','comms-log','signals','fleet-status'],
+    intel:'Merchant report: ~7 ships, course 195°. Coastal radar: multiple contacts, range 280km. Confidence: LOW. Time to Dwarka: ~4.5hrs.',
+    choices:[
+      {label:'A — TAKE THE REPORT SERIOUSLY — ALERT THE FLEET', desc:'Sound the alarm. Begin preparing Godavari and Krishna for immediate sortie.', fx:{}, flag:'took_seriously', next:1,
+       fb:'Alarm bells ring in Bombay harbour. Ratings are woken. Boilers are lit. Godavari and Krishna begin generating steam. This could be a false alarm — but you will not be caught flat.'},
+      {label:'B — REQUEST CONFIRMATION FIRST — WAIT FOR SHORE RADAR', desc:'Hold off. Get a confirmed identification before waking the fleet on a merchant\'s unverified report.', fx:{}, flag:'waited', next:1,
+       fb:'You call Dwarka station. They are painting contacts but can\'t confirm. You order them to keep watching and to call back. The clock ticks. The contacts continue south.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'SEPT 7, 1965 — 00:45 IST', header:'THE FLOTILLA IS CONFIRMED',
+    text:`The Dwarka coastal radar now has firm contacts. <b>Seven Pakistani warships — one light cruiser, six destroyers</b> — running south at 20 knots. Estimated time to Dwarka: 2 hours.<br><br>
+They are heading directly for Dwarka's radar station. This is not a merchant convoy. This is a deliberate naval strike.<br><br>
+You have two frigates at Bombay. They could sortie now and intercept in approximately 90 minutes — arriving at the same time as the Pakistanis, heavily outnumbered. The Indian Air Force at <b>Jamnagar</b> is on night readiness — not combat-ready until 05:00 at the earliest. There will be no air cover.<br><br>
+The order to sortie rests with you. Naval HQ is not answering their phone.`,
+    radar:[{x:0.6,y:0.5,type:'f',label:'BOMBAY'},{x:0.2,y:0.25,type:'h',label:'PAK FLEET'},{x:0.28,y:0.18,type:'u',label:'DWARKA'}],
+    tools:['fleet-status','intel-desk','comms-log','signals'],
+    intel:'Pakistani formation confirmed: 7 ships. Dwarka ETA: 02:00 IST. IAF Jamnagar: night readiness, no cover before 05:00. Naval HQ: unreachable.',
+    choices:[
+      {label:'A — SORTIE IMMEDIATELY — INTERCEPT AT SEA', desc:'INS Godavari and INS Krishna put to sea now. Two frigates vs seven destroyers. No air cover.', fx:{fuel:-15}, flag:'sortied', next:2,
+       fb:'The orders go out. Godavari and Krishna slip their moorings and turn for the open sea. Running hard north-west in the darkness. Two ships against seven. It is not a comfortable set of odds.'},
+      {label:'B — HOLD THE FLEET IN PORT', desc:'You cannot engage without air cover. The risk is too great. Document the incursion. Report up the chain.', fx:{}, flag:'held_in_port', next:3,
+       fb:'The decision is made. The frigates stay in harbour. You begin typing your incident report. Somewhere to the north, Dwarka is sleeping — for now.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'SEPT 7, 1965 — 02:00 IST', header:'AT SEA — OUTNUMBERED',
+    text:`Your two frigates are running hard north-west in the Arabian Sea. The radar shows seven Pakistani contacts 22 kilometres ahead, steaming toward Dwarka.<br><br>
+The Pakistanis are larger, faster, and better armed. Their combined broadside outguns you roughly four to one. Your Type 15 frigates were built for anti-submarine work — not surface engagements against destroyers.<br><br>
+The Pakistanis have painted you on their radar. They have not changed course. They appear to have been told — correctly, as it turned out — that India would not respond. They are proceeding to Dwarka as if you are not here.<br><br>
+You are here. That has to count for something. The question is what you do with it.`,
+    radar:[{x:0.5,y:0.7,type:'f',label:'GODAVARI'},{x:0.55,y:0.65,type:'f',label:'KRISHNA'},{x:0.3,y:0.2,type:'h',label:'PAK x7'}],
+    tools:['gun-ctrl','signals','lookout','nav-plot'],
+    intel:'Pakistani formation: 7 ships, range 22km, closing. Our frigates: 2 ships. Engagement window: ~12 minutes. No air support available.',
+    choices:[
+      {label:'A — PRESS THE ATTACK — ENGAGE THE FORMATION', desc:'Close to gun range. Open fire. Signal Bombay: "Am engaging enemy surface forces."', fx:{hull:-25, crew:-20, ammo:-10}, flag:'engaged_enemy', next:'result', fb:''},
+      {label:'B — SHADOW AND REPORT — DO NOT ENGAGE', desc:'Maintain contact. Broadcast their position. Force them to acknowledge India is watching.', fx:{}, flag:'shadowed', next:'result', fb:''}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'SEPT 7, 1965 — 02:47 IST', header:'THE BOMBARDMENT BEGINS',
+    text:`The phone rings. Dwarka is reporting explosions. Gun flashes visible from the coast road. The radar installation on the hill has taken hits.<br><br>
+INS Godavari and INS Krishna are at anchor in Bombay harbour, 500 kilometres away. Their boilers are cold. Their crews are at normal watch.<br><br>
+Seven Pakistani warships are shelling an Indian town and the Indian Navy is not there. The IAF at Jamnagar will scramble two Hunters eventually — but they will arrive long after the Pakistanis have withdrawn. You watch the teletype. Impact reports. Radio silence from Dwarka station.<br><br>
+There is nothing you can do tonight. There is only what you decide to do <i>about</i> tonight.`,
+    radar:[{x:0.6,y:0.5,type:'f',label:'BOMBAY'},{x:0.28,y:0.18,type:'h',label:'BOMBARDMENT'},{x:0.8,y:0.3,type:'u',label:'IAF (LATE)'}],
+    tools:['comms-log','intel-desk','fleet-status','signals'],
+    intel:'Dwarka: under active bombardment. Radar station: multiple impacts. IAF intercept ETA: ~40 minutes. Pakistani fleet withdrawal: imminent.',
+    choices:[
+      {label:'A — SIGNAL ALL SHIPS: THIS WILL NOT HAPPEN AGAIN.', desc:'File a full combat assessment. Demand fleet expansion. Demand offensive capability. Make this night matter.', fx:{}, flag:'vowed_change', next:'result', fb:''},
+      {label:'B — FILE THE INCIDENT REPORT. AWAIT ORDERS FROM NAVAL HQ.', desc:'Follow procedure. Log the event. Go back to bed. The war is on the border — the navy is not involved.', fx:{}, flag:'awaited_orders', next:'result', fb:''}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  PAKISTAN MISSION — PNS GHAZI
+// ═══════════════════════════════════════════════════════════════
+const PAK_OBJECTIVES = [
+  {id:'locate', text:'Locate INS Vikrant'},
+  {id:'sink',   text:'Sink INS Vikrant by torpedo'},
+  {id:'return', text:'Withdraw to Karachi safely'}
+];
+
+const PAK_PHASES = [
+  {
+    tag:'PHASE 1 / 5', time:'NOV 14, 1971 — 06:00', header:'DEPARTURE — KARACHI HARBOUR',
+    text:`PNS <b>Ghazi</b> rests at berth. The diesels are warm. Eighty-five men stand ready at their stations. Your orders are unambiguous: transit the Arabian Sea, round Cape Comorin at India's southern tip, and enter the Bay of Bengal.<br><br>
+Find INS <b>Vikrant</b>. India's only aircraft carrier — 16,000 tons, 210m long, formerly HMS Hercules. If she operates freely over East Pakistan, the war in the east is already lost.<br><br>
+Intelligence is six days old. Vikrant was last confirmed at <b>Visakhapatnam</b>. You must choose how you make the transit — and how much you reveal of your position.`,
+    radar:[{x:0.5,y:0.7,type:'f',label:'GHAZI'},{x:0.5,y:0.1,type:'u',label:'?'}],
+    tools:['passive-sonar','navigation','radio','periscope'],
+    intel:'Vikrant: last confirmed Visakhapatnam. Intel age: 6 days. Route: Arabian Sea → Cape Comorin → Bay of Bengal.',
+    choices:[
+      {label:'A — SOUTHERN TRANSIT AT SPEED', desc:'Surface at night, submerge by day. Reach Bay of Bengal in 10 days.', fx:{fuel:-10}, flag:'fast_transit', next:1,
+       fb:'Ghazi sets bearing south-east. The crew is efficient. You make good time — but a fast, noisy transit near Ceylon may alert Indian patrol aircraft.'},
+      {label:'B — INTERCEPT INDIAN RADIO TRAFFIC', desc:'Loiter off the Indian coast at periscope depth. Listen for Vikrant supply requests.', fx:{fuel:-15}, flag:'radio_intel', next:1,
+       fb:'PO Saeed picks up a burst transmission: bulk provisions ordered to Visakhapatnam. The quantities are consistent with a carrier air wing. Confidence rises — but so does transit time.'},
+      {label:'C — REQUEST UPDATED INTEL FROM HQ', desc:'Surface briefly to transmit. Go dark immediately after.', fx:{fuel:-5, hull:-8}, flag:'hq_intel', next:1,
+       fb:'HQ confirms Vikrant believed at Visakhapatnam. But your surface transmission was brief — somewhere, an Indian direction-finding station may have taken a bearing.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 5', time:'NOV 26, 1971 — 14:30', header:'CAPE COMORIN — BAY OF BENGAL APPROACH',
+    text:`You have rounded the southern tip of India. The water is warm and thermally layered — the thermoclines mask your acoustic signature effectively. Ahead lies the Bay of Bengal.<br><br>
+Your radio operator intercepts a burst — a Pakistani submarine (your boat) was direction-found. The Indians know a sub is in the area, though not your exact position.<br><br>
+Passive sonar is picking up distant surface contacts to the north-east. One contact is <i>large</i>. Displacement estimate: over 15,000 tons. That could be <b>Vikrant</b>.<br><br>
+How do you proceed?`,
+    radar:[{x:0.5,y:0.75,type:'f',label:'GHAZI'},{x:0.42,y:0.25,type:'u',label:'CONTACT'},{x:0.6,y:0.2,type:'u',label:'CONTACT'}],
+    tools:['passive-sonar','targeting-sonar','navigation','periscope'],
+    intel:'Large contact bearing 025°. Est. range 40nm. Surface traffic increasing near Visakhapatnam.',
+    choices:[
+      {label:'A — CLOSE ON LARGE CONTACT', desc:'Increase speed to close the gap. Confirm identity at periscope depth.', fx:{fuel:-20}, flag:'closed_contact', next:2,
+       fb:'You push north-east at 8 knots submerged. The contact resolves — she is surrounded by escorts. This could be Vikrant. But closing fast is noisy work.'},
+      {label:'B — HOLD POSITION, PASSIVE SONAR ONLY', desc:'Stop all non-essential machinery. Listen. Let the target come to you.', fx:{fuel:-5}, flag:'passive_wait', next:2,
+       fb:'You go ultra-quiet. Hours pass. The contacts drift northward toward Visakhapatnam. You have a rough bearing — but no identity confirmation.'},
+      {label:'C — TRANSMIT CONTACT DATA TO HQ', desc:'Surface briefly, report the contact. Immediate re-submersion.', fx:{fuel:-10, hull:-10}, flag:'broke_silence', next:2,
+       fb:'You surface. Transmission sent. Back to depth — but an Indian direction-finding station has now taken a precise bearing on your position.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 5', time:'DEC 3, 1971 — 22:15', header:'APPROACHES TO VISAKHAPATNAM',
+    text:`War has been declared. India and Pakistan are officially at war as of this morning.<br><br>
+Ghazi has reached the outer approaches of <b>Visakhapatnam</b> harbour. The port is active — destroyers putting to sea, patrol aircraft circling, the water thick with shipping traffic. Somewhere inside — or approaching — is INS Vikrant.<br><br>
+Your sonar operator reports something troubling: the harbour is generating <i>far more</i> radio traffic than a carrier operation requires. Enormous bulk supply orders. Carrier-level emissions. But the pattern feels... rehearsed. Staged.<br><br>
+The harbour mouth is narrow. 800 metres wide. Depth: 28 metres. If mines are present, you will not know until it is too late.`,
+    radar:[{x:0.5,y:0.8,type:'f',label:'GHAZI'},{x:0.3,y:0.2,type:'h',label:'ESCORT'},{x:0.5,y:0.12,type:'h',label:'LARGE'},{x:0.7,y:0.2,type:'h',label:'ESCORT'},{x:0.45,y:0.4,type:'u',label:'UNKNOWN'}],
+    tools:['passive-sonar','targeting-sonar','periscope','torpedo-ctrl'],
+    intel:'Harbour mouth: 800m wide. Depth: 28m. ONE large contact — 14,000+ tons. Escorts active on perimeter.',
+    choices:[
+      {label:'A — ENTER HARBOUR AT PERISCOPE DEPTH', desc:'Creep in at 3 knots. Identify Vikrant. Fire when confirmed.', fx:{fuel:-25, hull:-18}, flag:'entered_harbour', next:3,
+       fb:'Ghazi eases into the harbour mouth. Barely 28m below the keel. Then — CLANG. The hull shudders. Something metallic scrapes along the casing. The crew freeze. Nothing detonates... yet.'},
+      {label:'B — FIRE MK.14s AT LARGE CONTACT FROM OUTSIDE', desc:'Launch two torpedoes at the large contact. Range 4nm. Marginal solution.', fx:{ammo:-2, fuel:-10}, flag:'long_shot', next:3,
+       fb:'Two fish in the water. At 4nm the homing sonar may not acquire. You hear them run out... then silence. No detonation. The contact does not react. Either they missed, or it is not Vikrant.'},
+      {label:'C — HOLD — SOMETHING IS WRONG', desc:'Trust your instincts. Stand off at 8nm. Passive sonar only.', fx:{fuel:-5}, flag:'held_off', next:3,
+       fb:'You wait. Hours pass. The radio traffic from the harbour is enormous — but Vikrant\'s air group should be flying sorties. Not one aircraft has launched. The "carrier" has not moved in 18 hours. This is not right.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 5', time:'DEC 4, 1971 — 00:45', header:'THE TRAP CLOSES',
+    text:`The picture is now clear — and it is not in your favour.<br><br>
+Indian naval intelligence had been feeding you false information for weeks. The bulk supply orders, the radio traffic, the carrier-level emissions — all of it a deliberate <b>deception operation</b>. INS Vikrant was <i>never</i> at Visakhapatnam. She is operating from a different port — possibly Calcutta.<br><br>
+The "large contact" in the harbour is INS <b>Rajput</b>, an ASW frigate broadcasting carrier-level traffic. And she has just turned to your bearing.<br><br>
+A thrashing sound fills your sonar headphones. <b>Depth charges</b>. Not close yet. But Rajput is hunting you. Your battery reserve is critically low after 20 days submerged.<br><br>
+What is your order?`,
+    radar:[{x:0.5,y:0.55,type:'f',label:'GHAZI'},{x:0.5,y:0.2,type:'h',label:'RAJPUT'},{x:0.35,y:0.28,type:'h',label:'PATROL'}],
+    tools:['passive-sonar','torpedo-ctrl','navigation','damage-ctrl'],
+    intel:'Battery: CRITICAL. Rajput bearing 005° closing at 18kts. Depth charges at 700m range. Hull creaking.',
+    choices:[
+      {label:'A — DIVE DEEP AND RUN SILENT SOUTH', desc:'Maximum depth, minimum speed. Pray the thermocline hides you.', fx:{fuel:-20, hull:-12}, flag:'ran_silent', next:4,
+       fb:'Ghazi descends to 110m — near her operational limit. The thermocline is strong. Rajput\'s sonar fades. But at this speed the battery will be flat within hours.'},
+      {label:'B — FIRE TORPEDOES AT RAJPUT — FIGHT BACK', desc:'Turn and engage. A hit on Rajput buys time to escape.', fx:{ammo:-2, fuel:-15, hull:-22}, flag:'fought_back', next:4,
+       fb:'Two torpedoes run toward Rajput. She detects them — hard to port, emergency speed. One detonates close aboard — close but not fatal. Rajput is damaged, but Ghazi\'s position is now precisely known.'},
+      {label:'C — SURFACE AND SIGNAL — PRESERVE THE CREW', desc:'The mission has failed. Surface to save 85 lives.', fx:{crew:-35}, flag:'surrendered', next:4,
+       fb:'The order is given with great pain. Ghazi rises. Hatches open. The crew emerges, hands raised. The mission is over — but 85 men will see their families again.'}
+    ]
+  },
+  {
+    tag:'PHASE 5 / 5', time:'DEC 4, 1971 — 03:00', header:'FINAL LOG ENTRY — PNS GHAZI',
+    text:`This is the last entry in the log of PNS <b>Ghazi</b>.<br><br>
+The battery reads zero. The hull is under stress. The crew has been submerged for 20 days. Commander Zadeh looks at his men — engineers asleep at their posts, torpedomen slumped against racks, the cook still gripping his ladle.<br><br>
+A grinding sound rolls through the pressure hull. Then silence.<br><br>
+<i>What happens next depends on the decisions you made.</i>`,
+    radar:[{x:0.5,y:0.5,type:'f',label:'GHAZI'},{x:0.45,y:0.22,type:'h',label:'RAJPUT'}],
+    tools:['damage-ctrl','passive-sonar'],
+    intel:'Hull integrity: degrading. Battery: ZERO. Sea pressure at 110m: nominal. Recommend surfacing immediately.',
+    choices:[
+      {label:'A — SURFACE. IT IS OVER.', desc:'Accept the outcome. Bring the crew home.', fx:{}, flag:'end_surface', next:'result', fb:''},
+      {label:'B — ATTEMPT ENGINE RESTART — ONE LAST CHANCE', desc:'The diesels may get you out if you can surface briefly.', fx:{hull:-15}, flag:'end_engines', next:'result', fb:''}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  INDIA MISSION — INS RAJPUT
+// ═══════════════════════════════════════════════════════════════
+const IND_OBJECTIVES = [
+  {id:'intel',   text:'Confirm Ghazi\'s position and intentions'},
+  {id:'decoy',   text:'Execute deception — draw Ghazi to Visakhapatnam'},
+  {id:'trap',    text:'Lay the trap: mines and ASW cordon'},
+  {id:'destroy', text:'Destroy or neutralise PNS Ghazi'}
+];
+
+const IND_PHASES = [
+  {
+    tag:'PHASE 1 / 5', time:'NOV 13, 1971 — 09:00', header:'NAVAL HQ — BOMBAY',
+    text:`Signals intelligence has confirmed it: <b>PNS Ghazi</b> has departed Karachi. A Tench-class submarine — formerly USS Diablo, recommissioned by Pakistan in 1964. Range of 11,000km. She can reach the Bay of Bengal and operate there for weeks.<br><br>
+Her mission is almost certainly INS <b>Vikrant</b>. If Ghazi sinks the carrier, India loses its only source of close air support over East Pakistan. The war in the east becomes unwinnable.<br><br>
+You are Commander of INS Rajput, tasked with Vikrant's protection. You have been given extraordinary latitude to act. The trap must be set before Ghazi arrives.<br><br>
+What is your first move?`,
+    radar:[{x:0.5,y:0.5,type:'f',label:'RAJPUT'},{x:0.2,y:0.5,type:'u',label:'GHAZI?'},{x:0.5,y:0.15,type:'f',label:'VIKRANT'}],
+    tools:['passive-sonar','radio','navigation','radio-decep'],
+    intel:'Ghazi departed Karachi Nov 14. Est. arrival Bay of Bengal: Nov 25–28. Vikrant currently at Visakhapatnam — MUST be moved.',
+    choices:[
+      {label:'A — INITIATE DECEPTION: RELOCATE VIKRANT SECRETLY', desc:'Move Vikrant to Calcutta immediately. Make Ghazi believe she is still at Visakhapatnam.', fx:{fuel:-5}, flag:'decoy_set', next:1,
+       fb:'Vikrant slips out of Visakhapatnam at night, running dark and silent north to Calcutta. Rajput takes her position, broadcasting carrier-level radio traffic. The stage is being set.'},
+      {label:'B — REINFORCE VIKRANT\'S ESCORTS — FIGHT HEAD ON', desc:'Keep Vikrant at Visakhapatnam with maximum ASW escort.', fx:{crew:-10, fuel:-15}, flag:'defended_direct', next:1,
+       fb:'Six ASW vessels form a screen around Vikrant. Helicopter patrols run continuously. But Ghazi, if she is careful, may find a gap in the perimeter — and Vikrant remains a live target.'},
+      {label:'C — SEND VIKRANT TO SEA — KEEP HER MOVING', desc:'A moving carrier is harder to find than a stationary one.', fx:{fuel:-10}, flag:'vikrant_moving', next:1,
+       fb:'Vikrant puts to sea, operating in a 200nm box east of the Andamans. She is hard to find — but also harder to support and resupply.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 5', time:'NOV 20, 1971 — 16:00', header:'VISAKHAPATNAM — THE DECEPTION DEEPENS',
+    text:`INS Rajput is now anchored in Vikrant's berth. The deception operation is underway. Your radio operators are broadcasting carrier-level emissions continuously — aircraft maintenance calls, aviation fuel requests, sortie schedules, all fake.<br><br>
+Intelligence arrives: Ghazi has been direction-found rounding Cape Comorin. She is heading for the Bay of Bengal — and she appears to be heading for <b>Visakhapatnam</b>. The bait is working.<br><br>
+Now you must make the trap inescapable. You have the initiative. Ghazi does not yet know she is being watched. How do you reinforce the deception?`,
+    radar:[{x:0.5,y:0.3,type:'f',label:'RAJPUT'},{x:0.15,y:0.7,type:'h',label:'GHAZI'},{x:0.8,y:0.15,type:'f',label:'VIKRANT'}],
+    tools:['radio-decep','mine-ctrl','passive-sonar','navigation'],
+    intel:'Ghazi bearing 230°, range ~600nm. ETA Visakhapatnam approaches: Dec 3. Time to prepare: 13 days.',
+    choices:[
+      {label:'A — LAY NAVAL MINES AT HARBOUR MOUTH', desc:'Mk.VI influence mines at 15–35m depth. Arm in 4 hours. Ghazi will not detect them.', fx:{ammo:-20}, flag:'mines_laid', next:2,
+       fb:'Twelve Mk.VI influence mines are laid in a precise pattern across the harbour approach channel during the night. They arm silently at dawn. The harbour mouth is now a killing ground.'},
+      {label:'B — BROADCAST LUBE OIL ORDER — CONFIRM GHAZI IS IN RANGE', desc:'Order a specific submarine-grade lubricant — only relevant to submarines and minesweepers. If Ghazi intercepts it, it confirms the trap. If she doesn\'t, we know she\'s not monitoring.', fx:{}, flag:'lube_bait', next:2,
+       fb:'A bulk order for submarine-specific Termaline oil goes out over the supply net. Within 24 hours, Pakistani naval HQ shows unusual radio activity. Ghazi has heard it. She\'s coming.'},
+      {label:'C — BOTH: MINES AND THE LUBE OIL BAIT', desc:'Maximum commitment. Mines in the water, lube bait transmitted. Ghazi walks into a completely prepared trap.', fx:{ammo:-20, fuel:-5}, flag:'full_trap', next:2,
+       fb:'The most complete trap possible is set. Mines in the channel, deception radio running at full power, fake supply orders going out continuously. Ghazi is being guided into a killing ground she cannot see.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 5', time:'DEC 3, 1971 — 23:30', header:'CONTACT — GHAZI IS IN THE AREA',
+    text:`War was declared this morning. And Ghazi is here.<br><br>
+A direction-finding station picked up a brief Pakistani submarine transmission 40 nautical miles south of the harbour. She surfaced for less than 30 seconds — but it was enough. <b>Ghazi is at the harbour approaches.</b><br><br>
+Rajput's sonar operator has a faint contact bearing 195°. Range uncertain — possibly 8nm. The contact is very quiet. Moving slowly. This is a submarine trying very hard not to be heard.<br><br>
+Your move, Commander.`,
+    radar:[{x:0.5,y:0.3,type:'f',label:'RAJPUT'},{x:0.45,y:0.75,type:'h',label:'GHAZI?'},{x:0.6,y:0.6,type:'u',label:'CONTACT'}],
+    tools:['passive-sonar','active-sonar','depth-charges','asw-mortar'],
+    intel:'Faint contact bearing 195°. Speed est. 3–4 kts. Depth unknown. DF fix puts Ghazi at harbour approaches. Mines armed.',
+    choices:[
+      {label:'A — ACTIVATE ACTIVE SONAR — PRECISE SOLUTION', desc:'One ping. You will know exactly where Ghazi is. She will also know exactly where you are.', fx:{fuel:-5}, flag:'active_pinged', next:3,
+       fb:'PING. The sonar pulse rolls out across the harbour approaches. A hard return — bearing 193°, range 7.2nm, depth estimated 45m. Ghazi knows she has been found. And somewhere below, she has just gone to battle stations.'},
+      {label:'B — MAINTAIN PASSIVE — LET THE MINES DO THE WORK', desc:'Go silent. Don\'t reveal the trap. If Ghazi enters the channel, the mines will engage.', fx:{}, flag:'passive_wait', next:3,
+       fb:'Rajput goes quiet. Lights dimmed. Crew on silent routine. Below, Ghazi continues her slow approach. The harbour mouth is 3nm away. The mines wait at 20m depth, patient and invisible.'},
+      {label:'C — PATTERN DROP DEPTH CHARGES ON CONTACT BEARING', desc:'Drop a 5-charge pattern on the estimated position. Force Ghazi to manoeuvre — or destroy her.', fx:{ammo:-15, fuel:-5}, flag:'depth_charged', next:3,
+       fb:'Five depth charges arc into the water, set for 50m. The sea erupts in white columns of foam. Rajput shudders. On sonar, the contact goes erratic — it is manoeuvring hard. You may have hit something.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 5', time:'DEC 4, 1971 — 01:20', header:'THE HARBOUR APPROACHES',
+    text:`The situation is reaching its climax.<br><br>
+Rajput's sonar operator reports the contact has slowed to near-zero speed — 1 knot, possibly less. Either Ghazi is dead in the water from a mechanical failure, or she is listening. Waiting.<br><br>
+Then — a sound that every ASW sailor dreads and prays for simultaneously. A low, deep, rhythmic scraping sound from the direction of the harbour mouth. <b>Something is navigating the channel.</b><br><br>
+If your mines are laid, they are now 200 metres from the approaching contact. If your sonar solution is good enough, you can drop charges right on top of her. This is the moment.`,
+    radar:[{x:0.5,y:0.25,type:'f',label:'RAJPUT'},{x:0.49,y:0.55,type:'h',label:'CONTACT'},{x:0.5,y:0.62,type:'h',label:'GHAZI?'}],
+    tools:['depth-charges','asw-mortar','passive-sonar','damage-ctrl'],
+    intel:'Contact in harbour channel. Speed: ~1kt. Depth: estimated 25m. Mines armed at this location. WEAPONS FREE.',
+    choices:[
+      {label:'A — CONTINUE PASSIVE — TRUST THE MINES', desc:'Hold fire. Do not reveal Rajput\'s exact position. Let the mines engage.', fx:{}, flag:'trusted_mines', next:4,
+       fb:'Rajput goes absolutely quiet. The crew barely breathes. The scraping grows louder... then stops. A long moment of silence. And then — the sea erupts.'},
+      {label:'B — FIRE ASW MORTAR ON CURRENT SOLUTION', desc:'A precise forward-throw attack on the exact contact location. Maximum damage.', fx:{ammo:-10, fuel:-5}, flag:'mortar_fired', next:4,
+       fb:'The Squid mortar fires — three charges arcing in a triangle ahead of the contact. They detonate at 25m depth in a rolling sequence of concussions that shake Rajput herself. On sonar — silence. Complete silence.'},
+      {label:'C — FLOOD THE AREA WITH DEPTH CHARGES', desc:'Maximum pattern drop. Cover every possible position in the channel.', fx:{ammo:-25}, flag:'saturated', next:4,
+       fb:'Rajput lays a carpet of depth charges across the entire channel entrance — 8 charges in rapid succession. The harbour approaches are turned into a boiling cauldron of white water. Nothing survives a saturation attack at 25m depth.'}
+    ]
+  },
+  {
+    tag:'PHASE 5 / 5', time:'DEC 4, 1971 — 03:12', header:'AFTERMATH — VISAKHAPATNAM APPROACHES',
+    text:`An enormous explosion has shaken the harbour approaches. <b>Not a depth charge. Not a torpedo. Something internal.</b><br><br>
+The explosion came from below — from approximately 30 metres of water, just inside the harbour mouth. A column of water rose fifty metres into the air. Then, rising slowly in the torch of burning fuel: debris. Steel plate. A length of pipe. Clothing.<br><br>
+PNS Ghazi has come to rest on the harbour floor in approximately 30 metres of water. A massive hole — the entire forward section — is collapsed inward.<br><br>
+Rajput circles the debris field in silence. No survivors have been found. INS Vikrant, safe in Calcutta, receives the radio signal she has been waiting for.<br><br>
+<i>The outcome depends on the path you walked.</i>`,
+    radar:[{x:0.5,y:0.3,type:'f',label:'RAJPUT'},{x:0.5,y:0.6,type:'h',label:'WRECK'}],
+    tools:['passive-sonar','damage-ctrl'],
+    intel:'Wreck located at 17°42\'N 83°18\'E. Depth: 30m. Debris field: 150m radius. No survivors detected.',
+    choices:[
+      {label:'A — SECURE THE AREA — SIGNAL VIKRANT', desc:'Transmit the code word to Vikrant: the threat is eliminated.', fx:{}, flag:'end_secured', next:'result', fb:''},
+      {label:'B — CONDUCT SURVIVOR SEARCH — HUMANITARIAN PROTOCOL', desc:'Circle the wreck. Look for survivors. There were 85 men aboard.', fx:{crew:10}, flag:'end_search', next:'result', fb:''}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION TRIDENT — PAKISTAN SIDE (Karachi Naval HQ)
+// ═══════════════════════════════════════════════════════════════
+const TRIDENT_PAK_OBJECTIVES = [
+  {id:'detect',   text:'Detect the approaching threat in time'},
+  {id:'respond',  text:'Issue timely defensive orders'},
+  {id:'survive',  text:'Save as many ships and crew as possible'},
+  {id:'report',   text:'File accurate after-action report'}
+];
+
+const TRIDENT_PAK_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'DEC 4, 1971 \u2014 22:30 PKT', header:'KARACHI HARBOUR WATCH',
+    text:'You are the <b>Duty Officer at Karachi Naval Headquarters</b>. The port is quiet. The 1971 war is four days old \u2014 grinding along the Punjab border, the Sialkot front, the jungles of East Pakistan. Nobody expects the Indian Navy to attack Karachi itself.<br><br>At 22:30, a report arrives from the coastal radar station at <b>Ormara</b>: three fast surface contacts, bearing 245\u00B0, range approximately 75 kilometres. Speed estimated at 40\u201345 knots. Closing. Classification: <b>UNKNOWN</b>.<br><br>No Indian surface vessel in the Arabian Sea is known to operate at 45 knots. The contacts are small \u2014 fast attack craft. You have never seen this threat profile before. Sixty minutes to impact if they keep coming.',
+    radar:[{x:0.82,y:0.18,type:'f',label:'KARACHI'},{x:0.22,y:0.7,type:'u',label:'CONTACTS'}],
+    tools:['radar-ops','signals','fleet-status'],
+    intel:'Three contacts bearing 245\u00B0. Speed 42 knots. Range 72km and closing. ETA to outer harbour: 58 min. Vessel type: unclassified. No IFF response.',
+    choices:[
+      {label:'A \u2014 FULL ALERT \u2014 SCRAMBLE ALL COMMANDS', desc:'Sound battle stations across Karachi harbour. Order PNS Khaibar to prepare for sea. Alert Western Naval Command.', fx:{}, flag:'full_alert', next:1,
+       fb:'Battle stations sounded. PNS Khaibar and Shah Jahan cast off mooring lines. Radar tracking the contacts \u2014 closing at 40 knots.'},
+      {label:'B \u2014 HOLD \u2014 REQUEST CLARIFICATION FIRST', desc:'These contacts might be friendly traffic. Wait for the coastal observer to confirm before raising a full alarm.', fx:{}, flag:'delayed_alert', next:2,
+       fb:'Waiting. Observer stations queried. No reply yet. The contacts continue closing...'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'DEC 4, 1971 \u2014 23:05 PKT', header:'SORTIE OR DEFEND',
+    text:'Battle stations have been sounded. PNS <b>Khaibar</b> has cleared harbour. The contacts are now at <b>38 kilometres</b> \u2014 identification still impossible on radar, but their approach course is dead-on for Karachi harbour entrance.<br><br>The Pakistani Navy has never faced a fast-missile attack. The concept \u2014 a small boat firing a radar-guided anti-ship missile at long range \u2014 exists in doctrine, but has never been tested in this theatre.<br><br>You must decide: send Khaibar to intercept and identify, or pull back behind the harbour defence guns. The contacts have not slowed. PNS Muhafiz is already on patrol near the harbour mouth.',
+    radar:[{x:0.82,y:0.18,type:'f',label:'KARACHI'},{x:0.4,y:0.52,type:'h',label:'CONTACTS'}],
+    tools:['fleet-status','radar-ops','comms-log'],
+    intel:'PNS Khaibar at sea, heading 245\u00B0. Contacts now 38km. PNS Muhafiz on outer patrol. Kemari oil terminal: fully lit and visible on any radar.',
+    choices:[
+      {label:'A \u2014 ORDER KHAIBAR TO INTERCEPT', desc:'Send Khaibar to close and identify. If these are Indian fast-attack craft, Khaibar\'s guns may be able to engage before they fire.', fx:{}, flag:'khaibar_sortied', next:3,
+       fb:'Khaibar acknowledges. She turns onto intercept heading 245\u00B0, speed 28 knots. Her guns are trained. Her radar is searching.'},
+      {label:'B \u2014 RECALL KHAIBAR \u2014 HOLD HARBOUR DEFENCE', desc:'The contacts might not close all the way. Keep Khaibar in the harbour mouth, AA guns manned, wait for visual identification.', fx:{}, flag:'held_in_port', next:3,
+       fb:'Khaibar is recalled. She turns for harbour. The contacts have not changed course. Range now 32 kilometres.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'DEC 4, 1971 \u2014 23:28 PKT', header:'TOO LATE',
+    text:'You waited too long. The observer confirmation never came \u2014 because there was nothing friendly out there to confirm.<br><br>The three contacts are now at <b>18 kilometres</b>. A duty rating at the radar station screams over the telephone: <i>"Sir \u2014 they\'ve fired. Multiple launches. Radar tracks \u2014 MISSILES."</i><br><br>Twelve <b>P-15 Termit</b> anti-ship missiles are in the air, travelling at 1,100 km/h. Karachi harbour is fully lit. PNS Khaibar, PNS Muhafiz, and the <b>Kemari oil tank complex</b> are all visible on any radar set. You have ninety seconds.',
+    radar:[{x:0.82,y:0.18,type:'f',label:'KARACHI'},{x:0.58,y:0.42,type:'h',label:'MISSILES'}],
+    tools:['radar-ops','comms-log'],
+    intel:'Missile tracks confirmed: 12 inbound. Impact time: 90 seconds. No intercept solution available. Speed: Mach 0.9. Altitude: 100m sea-skimming.',
+    choices:[
+      {label:'A \u2014 EMERGENCY SCATTER \u2014 ALL SHIPS FULL AHEAD', desc:'Blast every ship\'s horn, full power to engines. Get them moving. A moving target is harder to hit.', fx:{hull:-20,crew:-15}, flag:'scatter_order', next:3,
+       fb:'Ships\' horns echo across the harbour. Engines racing at full power. But the missiles are faster \u2014 three detonations light the sky orange.'},
+      {label:'B \u2014 MAN ALL AA GUNS \u2014 FULL BARRAGE', desc:'Order every AA gun in the harbour to open fire. Flood the inbound corridor with flak. A Styx missile is not invincible.', fx:{hull:-30,crew:-20}, flag:'aa_response', next:3,
+       fb:'Tracer fills the sky. One missile may have been deflected. The others are not. The first detonation shakes the harbour wall.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'DEC 4\u20135, 1971 \u2014 23:45 PKT', header:'STYX IMPACT \u2014 KARACHI BURNS',
+    text:'The first P-15 Termit detonates against <b>PNS Khaibar\'s</b> engine room. She stops dead. A second missile hits her bow. She begins to settle by the head.<br><br>A third Styx strikes the patrol vessel <b>PNS Muhafiz</b> \u2014 she is on fire and sinking. Four missiles overfly the ships and strike the <b>Kemari oil tank complex</b>. The tanks begin burning. The fire will be visible from 50 kilometres and will burn for <b>seven days</b>.<br><br>The Indian missile boats have already reversed course \u2014 at full speed back toward Gujarat. Pakistan has nothing at sea that can catch them. Karachi\'s harbour entrance is orange with fire. The war has come home.',
+    radar:[{x:0.82,y:0.18,type:'h',label:'FIRES'},{x:0.18,y:0.78,type:'u',label:'DEPARTED'}],
+    tools:['comms-log','fleet-status','radar-ops'],
+    intel:'PNS Khaibar: sinking. PNS Muhafiz: sinking. Kemari oil terminal: catastrophic fire. Indian contacts: withdrawn at 40+ knots. No intercept possible.',
+    choices:[
+      {label:'A \u2014 PRIORITISE CREW RESCUE \u2014 ALL BOATS TO KHAIBAR', desc:'Order every available launch and vessel to Khaibar\'s position immediately. Get those men out of the water.', fx:{crew:10}, flag:'prioritised_rescue', next:'result',
+       fb:'Rescue launches race through the firelight to Khaibar. Survivors are pulled from the water. Not enough.'},
+      {label:'B \u2014 SEAL HARBOUR \u2014 FULL DAMAGE ASSESSMENT', desc:'Close the harbour mouth, account for all vessels, begin damage reporting to Naval HQ. Control the chaos.', fx:{}, flag:'damage_controlled', next:'result',
+       fb:'Harbour secured. Two vessels confirmed lost. Oil terminal burning. Report to Naval HQ transmitted at 00:14.'}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION TRIDENT — INDIA SIDE (Task Force 25)
+// ═══════════════════════════════════════════════════════════════
+const TRIDENT_IND_OBJECTIVES = [
+  {id:'approach',  text:'Reach launch position undetected'},
+  {id:'launch',    text:'Launch P-15 Termit salvo on Karachi'},
+  {id:'strike',    text:'Strike PNS Khaibar and harbour assets'},
+  {id:'withdraw',  text:'Withdraw Task Force 25 to safety'}
+];
+
+const TRIDENT_IND_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'DEC 4, 1971 \u2014 20:00 IST', header:'DEPARTURE \u2014 OKHA HARBOUR',
+    text:'<b>Task Force 25</b>: three Vidyut-class missile boats of the Indian Navy \u2014 <b>INS Nipat</b>, <b>INS Nirghat</b>, and <b>INS Veer</b>. Each carries four <b>P-15 Termit</b> anti-ship missiles \u2014 Soviet-built, radar-guided, with a range of 40 kilometres. Combined payload: 12 missiles. More than enough for what is planned tonight.<br><br>India has never fired an anti-ship missile in combat. Pakistan does not know these boats exist as a credible threat. The element of complete surprise is this mission\'s greatest asset.<br><br>Your task: reach a firing position approximately 45 kilometres south-west of <b>Karachi Harbour</b> by 23:30, launch the full salvo, and return to Okha before first light. Naval HQ\'s orders are unambiguous: <b>Strike Karachi. Make it count.</b>',
+    radar:[{x:0.18,y:0.88,type:'f',label:'TF-25'},{x:0.82,y:0.12,type:'h',label:'KARACHI'}],
+    tools:['nav-plot','radio-silence','missile-ctrl'],
+    intel:'Task Force 25: 3 x Vidyut-class. Total missiles: 12 P-15 Termit. Range to Karachi: 290km. Karachi harbour: fully lit. PNS Khaibar: confirmed in port.',
+    choices:[
+      {label:'A \u2014 DIRECT APPROACH \u2014 BEARING 195\u00B0, FULL SPEED', desc:'Run straight at Karachi on a direct course. Fastest route \u2014 4.5 hours \u2014 but maximises time exposed to Pakistani coastal radar.', fx:{fuel:-15}, flag:'direct_approach', next:1,
+       fb:'Three boats at 40 knots on bearing 195\u00B0. Radio silence absolute. Radar passive mode only. The sea is flat calm.'},
+      {label:'B \u2014 WESTERN ARC \u2014 SHADOW INTERNATIONAL TRAFFIC LANES', desc:'A longer arc to approach from the south-west, using neutral shipping traffic as radar clutter. Adds one hour but reduces exposure.', fx:{fuel:-8}, flag:'western_arc', next:1,
+       fb:'Three boats in line astern heading 230\u00B0 initially. The long way round. But quiet \u2014 and invisible among the tankers.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'DEC 4, 1971 \u2014 23:15 IST', header:'LAUNCH POSITION',
+    text:'Task Force 25 has reached the launch box \u2014 approximately <b>45 kilometres south-west of Karachi harbour</b>. The sea is flat calm. Navigation lights of the port are clearly visible on the northern horizon. Pakistani radar has not reacted.<br><br>Radar picture confirms: <b>PNS Khaibar</b> is in harbour \u2014 a large, warm contact bearing 022\u00B0. There is also a significant industrial heat signature bearing 018\u00B0: the <b>Kemari oil tank complex</b>, right at the harbour entrance. Your missiles cannot discriminate between targets \u2014 you aim at what the radar sees.<br><br>Twelve missiles, two distinct target clusters. Fire control wants a solution before 23:30.',
+    radar:[{x:0.18,y:0.82,type:'f',label:'TF-25'},{x:0.82,y:0.12,type:'h',label:'KHAIBAR'},{x:0.78,y:0.06,type:'h',label:'KEMARI'}],
+    tools:['missile-ctrl','nav-plot','fire-ctrl'],
+    intel:'Launch window: T-14 minutes. PNS Khaibar bearing 022\u00B0, range 44km. Kemari oil complex bearing 018\u00B0, range 46km. Sea state 1. Wind: calm. Ideal conditions.',
+    choices:[
+      {label:'A \u2014 CONCENTRATED STRIKE ON KHAIBAR', desc:'All 12 missiles targeted at the warship signature. Maximum saturation \u2014 ensures PNS Khaibar is destroyed regardless of countermeasures.', fx:{ammo:-12}, flag:'concentrated_strike', next:2,
+       fb:'All four launchers trained 022\u00B0. Targeting solutions computed for all three boats. Awaiting "fire" order.'},
+      {label:'B \u2014 SPLIT STRIKE \u2014 KHAIBAR AND KEMARI FUEL DEPOT', desc:'Target 8 missiles at Khaibar, 4 at Kemari oil terminal. Dual-axis strike \u2014 the fires will burn for days and paralyse the harbour.', fx:{ammo:-12}, flag:'split_strike', next:2,
+       fb:'Mixed targeting solution loaded across the three boats. Eight for Khaibar, four for Kemari. Psychological impact will be enormous.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'DEC 4, 1971 \u2014 23:31 IST', header:'FIRE!',
+    text:'The night is shattered. All twelve P-15 Termit missiles leave their launchers in less than 30 seconds \u2014 a rippling roar of rocket exhaust that turns the sea white around Task Force 25.<br><br>The boats immediately turn south at maximum speed \u2014 40 knots. Radio silence maintained. No one in Karachi knows where the shots came from.<br><br>Seventy seconds. That is how long the missiles take to reach their targets. You watch the bearing. Then \u2014 a flash on the horizon. Another. Two more. Orange fire blooms over <b>Karachi</b>.<br><br>PNS Khaibar is burning on radar. She is not moving. This is the first use of anti-ship missiles in South Asian warfare.',
+    radar:[{x:0.18,y:0.82,type:'f',label:'TF-25'},{x:0.82,y:0.12,type:'h',label:'FIRES'}],
+    tools:['missile-ctrl','fire-ctrl','radio-silence'],
+    intel:'Radar confirms: primary target stationary and burning. Secondary fires at Kemari bearing. Pakistani reaction: nil. Task force speed: 40 knots. Distance to safety: 280km.',
+    choices:[
+      {label:'A \u2014 FULL SALVO EXPENDED \u2014 WITHDRAW AT BEST SPEED', desc:'All 12 missiles fired. Mission accomplished. Get Task Force 25 home \u2014 the element of surprise is now gone.', fx:{fuel:-10}, flag:'full_salvo', next:3,
+       fb:'Three boats at 40 knots heading 160\u00B0. Karachi receding on radar. No pursuit detected. Orange glow visible astern for hours.'},
+      {label:'B \u2014 CONTROLLED SALVO \u2014 HOLD TWO MISSILES IN RESERVE', desc:'Fire ten missiles, hold two back as insurance. Withdraw now with reserves armed. A second strike remains possible.', fx:{ammo:2,fuel:-10}, flag:'controlled_salvo', next:3,
+       fb:'Ten missiles expended. Two remain armed and locked. Task force withdrawing at speed. Naval HQ acknowledges initial launch data.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 4', time:'DEC 5, 1971 \u2014 01:00 IST', header:'HORIZON ON FIRE',
+    text:'Looking astern from the bridge, Karachi harbour is a smear of orange on the northern horizon. The <b>Kemari oil tanks</b> are pouring fire into the sky \u2014 it will burn for seven days and be visible from the Gujarat coast.<br><br>Radar confirms: <b>PNS Khaibar has sunk</b>. PNS Muhafiz also gone. No Indian casualties. No damage to Task Force 25. The score: twelve missiles, two warships, one harbour on fire.<br><br>A radio message from Western Naval Command: <i>"Confirm status and position."</i> You are 160 kilometres from Okha. Pakistan has nothing at sea that can catch you now. Decide how to close the mission.',
+    radar:[{x:0.18,y:0.82,type:'f',label:'TF-25'},{x:0.82,y:0.12,type:'u',label:'FIRES'}],
+    tools:['nav-plot','radio-silence','missile-ctrl'],
+    intel:'Karachi oil fires burning. No Pakistani naval pursuit. Khaibar: sunk. Muhafiz: sunk. Task Force 25: zero damage, all crew present. ETA Okha: 4 hours.',
+    choices:[
+      {label:'A \u2014 CLEAN WITHDRAWAL \u2014 MAINTAIN RADIO SILENCE', desc:'Say nothing. Get home. Let the fires speak for themselves. File the after-action report once safely in Okha.', fx:{}, flag:'withdraw_clean', next:'result',
+       fb:'Task Force 25 runs south in the dark \u2014 three small shapes racing home through the Arabian Sea with the greatest naval strike in Indian history.'},
+      {label:'B \u2014 BREAK SILENCE \u2014 SIGNAL NAVAL HQ', desc:'Transmit a brief status to Western Naval Command. They need to know the outcome \u2014 and the credit belongs to these boats.', fx:{}, flag:'reported_victory', next:'result',
+       fb:'"OPERATION TRIDENT COMPLETE. KARACHI STRUCK. RETURNING BASE." Western Naval Command acknowledges. The signal is heard by everyone listening.'},
+      {label:'C \u2014 SECOND STRIKE \u2014 RETURN ON KEMARI', desc:'Two missiles remain armed. The oil terminal is burning but the harbour basin is intact. One more run.', fx:{fuel:-20,ammo:-2}, flag:'second_strike', next:'result',
+       fb:'Task Force 25 comes around on a new bearing. The second pass sends two more missiles into the harbour complex. The night sky doubles in brightness.'}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION LAST WATCH — PAKISTAN SIDE (PNS Hangor)
+// ═══════════════════════════════════════════════════════════════
+const HANGOR_PAK_OBJECTIVES = [
+  {id:'track',    text:'Track the Indian frigate squadron'},
+  {id:'solution', text:'Acquire a clean firing solution'},
+  {id:'fire',     text:'Torpedo INS Kukri'},
+  {id:'escape',   text:'Withdraw PNS Hangor safely'}
+];
+
+const HANGOR_PAK_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'DEC 9, 1971 \u2014 20:20 PKT', header:'THE LONG WAIT \u2014 WESTERN ARABIAN SEA',
+    text:'Three days. You have been tracking these two Type 14 frigates for <b>three days</b> \u2014 INS <b>Kukri</b> and INS <b>Kirpan</b>, running their anti-submarine sweep pattern in the Western Arabian Sea, 80km south of the Pakistani coast.<br><br>PNS <b>Hangor</b> is a Daphn\u00E9-class submarine \u2014 French-built, delivered in 1970 over furious Indian protests. She is the quietest vessel Pakistan has ever operated. Her crew is exceptional. And for 72 hours they have sat at 3 knots, conserving the battery, waiting for this moment.<br><br>The firing solution has been developing for six hours. Both frigates follow a predictable zigzag pattern, 8km apart. At <b>20:45</b>, their tracks will converge to the closest point of approach. Your window opens in twenty-five minutes. The torpedo tubes are flooded. The attack computer is running.',
+    radar:[{x:0.5,y:0.55,type:'f',label:'HANGOR'},{x:0.68,y:0.3,type:'h',label:'KUKRI'},{x:0.78,y:0.2,type:'h',label:'KIRPAN'}],
+    tools:['passive-sonar','navigation','torpedo-ctrl'],
+    intel:'INS Kukri: bearing 038\u00B0, range 4.2km, speed 12kts, zigzagging. INS Kirpan: bearing 025\u00B0, range 6.1km. Both on ASW sweep pattern. No indication of contact with Hangor.',
+    choices:[
+      {label:'A \u2014 CLOSE TO 2,500M \u2014 OPTIMUM RANGE', desc:'Creep forward another 400m. A shorter range means a faster, more certain solution. More exposure, but better odds of a kill.', fx:{fuel:-8}, flag:'closed_in', next:1,
+       fb:'Hangor moves at 2 knots. The flow noise past the hull is almost nothing. Range to Kukri: 2,600m and closing.'},
+      {label:'B \u2014 HOLD POSITION \u2014 FIRE FROM HERE', desc:'The current range of 3.2km is within torpedo envelope. Hold depth, hold position, and fire from safety.', fx:{}, flag:'held_position', next:1,
+       fb:'Hangor holds at 3.2km. The solution is valid. Tubes 1 and 3 are ready. Waiting for the bearing to stabilise.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'DEC 9, 1971 \u2014 20:44 PKT', header:'FIRING SOLUTION \u2014 TUBES READY',
+    text:'The moment has arrived. Range to INS <b>Kukri</b>: 2,600 metres. She is on a crossing course, her profile broadside-on \u2014 the ideal torpedo geometry. Her propeller cavitation is unmistakable on passive sonar. INS Kirpan is 4.1km to the north-north-west.<br><br>The attack computer shows a clean solution. Hangor is carrying eight L3 acoustic homing torpedoes. Tubes 1 and 3 are loaded. Tube 1 is targeted on Kukri. Tube 3 is ready.<br><br>This will be the <b>first submarine torpedo attack in Asian waters since the Second World War</b>. If you fire and miss, both frigates will know your position immediately. If you fire and hit \u2014 the decision about what happens next is still yours.',
+    radar:[{x:0.5,y:0.55,type:'f',label:'HANGOR'},{x:0.65,y:0.3,type:'h',label:'KUKRI'},{x:0.76,y:0.18,type:'h',label:'KIRPAN'}],
+    tools:['torpedo-ctrl','passive-sonar','navigation'],
+    intel:'Solution locked. Kukri bearing 038\u00B0, range 2,600m, speed 12kts. Tube 1: armed and ready. Tube 3: armed and ready. Time-to-target at current range: 94 seconds.',
+    choices:[
+      {label:'A \u2014 FIRE TUBE 1 AND TUBE 3 \u2014 DOUBLE SHOT ON KUKRI', desc:'Two torpedoes, staggered 8 seconds apart, both targeted at Kukri. Near-certain kill. Uses two torpedoes.', fx:{ammo:-2}, flag:'double_shot', next:2,
+       fb:'Tube 1 away. Eight seconds. Tube 3 away. Two fish running hot and straight. Time to impact: 94 seconds.'},
+      {label:'B \u2014 FIRE TUBE 1 ONLY \u2014 SINGLE SHOT', desc:'One torpedo on Kukri. Hold Tube 3 in reserve. A calculated risk.', fx:{ammo:-1}, flag:'single_shot', next:2,
+       fb:'Tube 1 away. One torpedo running. Hangor waits. The passive sonar tracks the torpedo\u2019s own cavitation, then loses it in the background noise.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'DEC 9, 1971 \u2014 20:57 PKT', header:'TORPEDO RUNNING',
+    text:'Eighty-seven seconds after firing: a detonation. The explosion is so powerful it registers on <b>Hangor\'s own hull sensors</b>. The passive sonar fills with noise \u2014 the unmistakable, catastrophic sound of a warship breaking apart at speed.<br><br>INS <b>Kukri</b> has been struck in her forward magazine. She will be on the seabed in under two minutes. 194 men were aboard her.<br><br>INS Kirpan has heard the explosion. She is turning \u2014 not toward you, but toward Kukri, toward the sound of her sister ship dying. For the next three minutes she will not be thinking about hunting. She is thinking about what just happened.<br><br>You have a brief window. Kirpan is disorganised. Her sonar is overwhelmed by the debris field. Tube 3 is still loaded.',
+    radar:[{x:0.5,y:0.55,type:'f',label:'HANGOR'},{x:0.65,y:0.3,type:'h',label:'WRECK'},{x:0.74,y:0.22,type:'u',label:'KIRPAN'}],
+    tools:['torpedo-ctrl','passive-sonar','damage-ctrl'],
+    intel:'Kukri: sunk. Kirpan: turning toward wreck site, speed increasing, no active sonar yet. Hangor: depth 45m, all systems normal. Battery: 58%. Window to act: estimated 3 minutes.',
+    choices:[
+      {label:'A \u2014 FIRE TUBE 3 AT KIRPAN \u2014 SECOND KILL', desc:'Kirpan is disorganised and close. A second solution is achievable. Fire now while she is blind.', fx:{ammo:-1}, flag:'fired_kirpan', next:3,
+       fb:'Tube 3 away on Kirpan. The torpedo runs for 110 seconds. A muffled detonation \u2014 hit, but not fatal. Kirpan is damaged and slowing.'},
+      {label:'B \u2014 GO DEEP \u2014 RUN SILENT SOUTH', desc:'The kill is confirmed. Do not risk Hangor for a second shot. Dive to 100m, reduce speed to 2 knots, and disappear.', fx:{fuel:-10}, flag:'ran_deep', next:3,
+       fb:'Hangor noses down. 80m\u2026 100m. Speed: 2 knots. The sound of Kirpan\u2019s screws fades overhead as she races toward the wreck. Hangor turns south.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 4', time:'DEC 9, 1971 \u2014 21:30 PKT', header:'THE LONG RUN HOME',
+    text:'INS Kukri is on the seabed. Hangor is running south toward the Pakistani coast at 3 knots, deep, silent. The battery is at 44%. Above you, INS Kirpan is dropping depth charges in a search pattern \u2014 but she doesn\'t have your position. Her sonar is confused by her own wake and the debris field.<br><br>The Pakistani coastline is 260km north-north-east. At this speed: four days. The crew knows what they have done. Nobody speaks above a whisper. The hydrophone operator tracks Kirpan\'s screws getting fainter, then losing them in the thermal layer at 80m.<br><br>This is the last act of the 1971 naval war in the Arabian Sea. The war in the east will end in six days. But tonight, in the dark water of the western sea, PNS Hangor has written her name into history.',
+    radar:[{x:0.5,y:0.6,type:'f',label:'HANGOR'},{x:0.65,y:0.25,type:'u',label:'KIRPAN'},{x:0.65,y:0.3,type:'h',label:'WRECK'}],
+    tools:['passive-sonar','navigation','damage-ctrl'],
+    intel:'Kirpan: active sonar, bearing 008\u00B0, range 8km and opening. Depth charges: distant. Hangor: depth 95m, speed 3kts, all systems nominal. Battery: 44%. ETA Makran coast: 4 days.',
+    choices:[
+      {label:'A \u2014 MAINTAIN DEPTH \u2014 FULL SILENT ROUTINE', desc:'Stay deep, stay slow, stay quiet. Let Kirpan exhaust her depth charges and give up. The patient escape.', fx:{}, flag:'silent_run', next:'result',
+       fb:'Hangor runs south in the dark. The depth charge explosions grow fainter and less frequent. By 03:00, the sea above is quiet.'},
+      {label:'B \u2014 SHALLOW SPRINT \u2014 RECHARGE BATTERY', desc:'Come to periscope depth once Kirpan is out of range. Snorkel to recharge. Faster transit home but brief exposure.', fx:{fuel:20}, flag:'snorkelled', next:'result',
+       fb:'Hangor rises to 14m. The snorkel mast breaks the surface in the darkness. Diesel engines turn over. The battery begins to charge.'}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  OPERATION LAST WATCH — INDIA SIDE (INS Kirpan)
+// ═══════════════════════════════════════════════════════════════
+const HANGOR_IND_OBJECTIVES = [
+  {id:'detect',   text:'Detect the Pakistani submarine'},
+  {id:'protect',  text:'Protect INS Kukri'},
+  {id:'rescue',   text:'Save Kukri\'s crew'},
+  {id:'report',   text:'Report contact to fleet command'}
+];
+
+const HANGOR_IND_PHASES = [
+  {
+    tag:'PHASE 1 / 4', time:'DEC 9, 1971 \u2014 20:28 IST', header:'SONAR CONTACT \u2014 ASW SWEEP PATTERN',
+    text:'INS <b>Kirpan</b> and INS <b>Kukri</b> are on ASW sweep pattern DELTA, a coordinated box search in the Western Arabian Sea. The 1971 war is five days old. The western campaign has been transformed by Operation Trident four nights ago \u2014 Karachi is still licking its wounds.<br><br>You are executive officer aboard INS Kirpan. INS Kukri is your sister ship and sweep partner, 8km to the south. The night is calm. Sea state 1. Your sonar operator describes conditions as <i>"excellent for contacts \u2014 and excellent for them to hear us too."</i><br><br>At 20:28, the Type 174 sonar reports an anomaly: bearing <b>265\u00B0</b>, range approximately 2.4km. Faint. Consistent. It could be a thermal layer. It could be fish. It could be <b>PNS Hangor</b>.',
+    radar:[{x:0.5,y:0.45,type:'f',label:'KIRPAN'},{x:0.5,y:0.75,type:'f',label:'KUKRI'},{x:0.22,y:0.48,type:'u',label:'CONTACT?'}],
+    tools:['passive-sonar','active-sonar','navigation'],
+    intel:'Contact bearing 265\u00B0, range 2.4km. Speed estimate: 3\u20134 knots. Depth: indeterminate. Classification: possible submarine. Confidence: low. INS Kukri: 8km south, no contact reported.',
+    choices:[
+      {label:'A \u2014 TURN TOWARD CONTACT \u2014 AGGRESSIVE PROSECUTION', desc:'Alter course 265\u00B0. Close the contact at 15 knots. Force it to react or reveal itself. Leave Kukri on current pattern.', fx:{fuel:-8}, flag:'aggressive_asw', next:1,
+       fb:'Kirpan heels hard to starboard. The contact is holding its bearing. This is not a thermal layer. The sonar operator: "Contact is manoeuvring, sir."'},
+      {label:'B \u2014 SIGNAL KUKRI \u2014 COORDINATE A PINCER', desc:'Alert Kukri immediately. Two ships bracketing the contact is textbook ASW doctrine. Takes longer, but traps the submarine.', fx:{}, flag:'coordinated', next:1,
+       fb:'Kukri acknowledges. She alters course to bracket bearing 265\u00B0 from the south. The net is tightening \u2014 slowly.'}
+    ]
+  },
+  {
+    tag:'PHASE 2 / 4', time:'DEC 9, 1971 \u2014 20:44 IST', header:'CLASSIFICATION \u2014 SUBMARINE CONTACT',
+    text:'Four minutes of tracking. The contact at bearing 265\u00B0 has maintained a consistent course and speed \u2014 approximately 3 knots, with occasional slow turns. The sonar operator has upgraded his classification: <b>probable submarine</b>.<br><br>You are looking at PNS Hangor.<br><br>She has been operational in the Arabian Sea since the war began. She has been hunting your squadron \u2014 or one like it. The question is not whether to act, but how fast. If Hangor knows she has been detected, she may fire on bearing now, while she still has a solution. If she does not know \u2014 you have perhaps minutes.',
+    radar:[{x:0.5,y:0.45,type:'f',label:'KIRPAN'},{x:0.5,y:0.75,type:'f',label:'KUKRI'},{x:0.24,y:0.46,type:'h',label:'HANGOR'}],
+    tools:['passive-sonar','depth-charges','asw-mortar'],
+    intel:'Contact reclassified: SUBMARINE, probable Daphn\u00E9-class. Bearing 265\u00B0, range 2.1km, speed 3kts. INS Kukri now converging from south. Time to bracket: 6 minutes.',
+    choices:[
+      {label:'A \u2014 ATTACK NOW \u2014 DEPTH CHARGE PATTERN', desc:'Don\'t wait for Kukri. Drop a full depth charge pattern on the contact\'s last position. Risk: target may not be exactly there. Benefit: immediate pressure.', fx:{ammo:-6}, flag:'depth_charged', next:2,
+       fb:'Six depth charges away in a diamond pattern. The explosions are enormous. Kirpan shudders with each one. Passive sonar is blanked out for forty seconds.'},
+      {label:'B \u2014 TRACK AND WAIT FOR KUKRI \u2014 BRACKET ATTACK', desc:'Hold fire. Let Kukri close from the south. A coordinated bracket in four minutes gives a much higher kill probability.', fx:{}, flag:'waited_for_kukri', next:2,
+       fb:'Kirpan maintains contact. Kukri is 5km south and closing. Three minutes to bracket. The submarine holds its course. It has not heard us yet.'}
+    ]
+  },
+  {
+    tag:'PHASE 3 / 4', time:'DEC 9, 1971 \u2014 20:57 IST', header:'INS KUKRI IS HIT',
+    text:'At 20:57, the night ends.<br><br>A massive explosion lights the southern horizon. The flash lasts less than a second, but the sound \u2014 a deep, hull-shaking concussion that travels thirty kilometres of open ocean \u2014 takes eleven seconds to reach Kirpan\'s bridge.<br><br>INS <b>Kukri</b>. She is 8km south.<br><br>Kirpan\'s radio crackles immediately. No voice transmission. Static. A burst signal from Kukri\'s emergency frequencies \u2014 broken, partial, not repeated. <b>194 men</b> were aboard INS Kukri.<br><br>The submarine is somewhere in the water to the west. Captain <b>M.N. Mulla</b> of INS Kukri was last seen on his bridge. He has not abandoned his post.',
+    radar:[{x:0.5,y:0.45,type:'f',label:'KIRPAN'},{x:0.5,y:0.75,type:'h',label:'KUKRI HIT'},{x:0.22,y:0.5,type:'h',label:'HANGOR'}],
+    tools:['passive-sonar','depth-charges','damage-ctrl'],
+    intel:'INS Kukri: hit by torpedo, forward magazine detonated, sinking rapidly. Submarine last bearing: 265\u00B0. Active sonar: attempting reclassification. Survivors in water: unknown.',
+    choices:[
+      {label:'A \u2014 FULL SPEED TO KUKRI \u2014 RESCUE HER CREW', desc:'Abandon the submarine pursuit immediately. Get to Kukri\'s position. There are men in the water and you are the only ship close enough to save them.', fx:{fuel:-10}, flag:'went_to_rescue', next:3,
+       fb:'All ahead full. Kirpan surges south. The searchlights go on. The first survivors are visible in the water within twelve minutes.'},
+      {label:'B \u2014 HOLD CONTACT \u2014 ATTACK THE SUBMARINE', desc:'The submarine is still out there. It could fire again. Drop depth charges on its last known position. Kirpan is the only ASW asset on scene.', fx:{ammo:-8}, flag:'pursued_sub', next:3,
+       fb:'Kirpan swings west. Six depth charges into the contact area. Three more. The sonar is tracking something \u2014 but the torpedo wake and debris are blinding the picture.'}
+    ]
+  },
+  {
+    tag:'PHASE 4 / 4', time:'DEC 9, 1971 \u2014 21:40 IST', header:'THE LAST DECISION',
+    text:'INS Kukri is on the seabed. The time is 21:40. Kirpan is in the area of the sinking.<br><br>In the water around you: debris, fuel oil, and survivors. Sixty-seven men will be pulled from the Arabian Sea before morning. <b>127 will not.</b> Captain Mulla was not among the survivors. He was last seen standing on his bridge as the bow went under \u2014 he did not leave his ship.<br><br>The passive sonar is tracking a faint contact to the south-west \u2014 possibly Hangor withdrawing. The contact is already at the edge of detection range. Kirpan has expended depth charges. Her crew is exhausted. The fleet needs a report.<br><br>This is the last act of the 1971 naval war in the western theatre. In six days, Pakistan will surrender in the east. But tonight, the sea is dark and 127 men are not coming home.',
+    radar:[{x:0.5,y:0.45,type:'f',label:'KIRPAN'},{x:0.5,y:0.72,type:'h',label:'WRECK'},{x:0.28,y:0.62,type:'u',label:'CONTACT?'}],
+    tools:['passive-sonar','damage-ctrl','navigation'],
+    intel:'Survivors recovered: 67 (ongoing). Submarine contact: faint, bearing 205\u00B0, range 9km, fading. Fleet command: requesting status report. Depth charges remaining: limited.',
+    choices:[
+      {label:'A \u2014 STAY ON STATION \u2014 RECOVER EVERY SURVIVOR', desc:'Kirpan stays until every man who can be found has been found. The submarine is gone. These men are here.', fx:{crew:15}, flag:'recovered_survivors', next:'result',
+       fb:'Kirpan circles through the night. Searchlights sweep the oil-dark water. By 04:00, the last survivor has been pulled aboard. 67 men. The sea gives back no more.'},
+      {label:'B \u2014 SIGNAL FLEET \u2014 MARK POSITION \u2014 RESUME PATROL', desc:'Transmit a full contact report: Hangor\'s last known position, torpedo bearing, time of attack. This intelligence could close off her escape route.', fx:{}, flag:'filed_report', next:'result',
+       fb:'Kirpan transmits on fleet frequency. The signal is logged at Western Naval Command at 21:58. The hunt for Hangor begins. She will evade it \u2014 but only barely.'}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  BRIEFING CONFIG
+// ═══════════════════════════════════════════════════════════════
+const BRIEFING_DATA = {
+  dwarka_pakistan: {
+    label:'MISSION 01 — PAKISTAN NAVY · 25TH DESTROYER SQN', title:'OPERATION: DWARKA', date:'SEPT 7, 1965 — ARABIAN SEA',
+    intel:`Intelligence confirms: India's coastal radar at <b>Dwarka</b> is a critical installation — it watches the entire western sea approaches and can give the Indian Navy over an hour of warning against any Pakistani surface strike.<br><br>Naval HQ has ordered the <b>25th Destroyer Squadron</b> to destroy it. Seven warships under Commodore Anwar. The mission is simple and brutal: bombard Dwarka. Silence the radar. Humiliate India's navy into a response — or shame them into silence.<br><br>India's frigates are in Bombay, 500km away. The Indian Air Force is on night readiness. Pakistan owns the sea tonight.`,
+    objectives:['Depart Karachi undetected','Reach Dwarka approaches','Bombard the radar installation','Withdraw before Indian response'],
+    shipLabel:'YOUR FORCE — 25TH DESTROYER SQUADRON',
+    ship:['Flagship','PNS Babr (light cruiser)','Formation','7 warships total','Speed','30 knots (max)','Main Battery','6-inch and 4-inch guns','Range','Karachi to Dwarka: 320km','Mission Window','Dusk to pre-dawn']
+  },
+  dwarka_india: {
+    label:'MISSION 01 — INDIAN NAVY · WESTERN COMMAND', title:'OPERATION: VIGIL', date:'SEPT 6–7, 1965 — ARABIAN SEA',
+    intel:`Signals intelligence suggests Pakistani naval activity south of Karachi. Reports are unconfirmed and the hour is late. But the pattern is familiar — a fast surface strike against the <b>Dwarka</b> radar installation on the Gujarat coast.<br><br>India has two frigates at Bombay: <b>INS Godavari</b> and <b>INS Krishna</b>. The Indian Air Force at Jamnagar is on night readiness. Naval HQ is not immediately reachable.<br><br>The decision is yours. History will record what happened tonight — whether India's navy chose to act, or chose to watch. The Pakistani flotilla does not believe you will respond. Seven ships. No air cover. The sea is dark.`,
+    objectives:['Confirm the Pakistani naval threat','Make the sortie decision','Execute your response','File the after-action report'],
+    shipLabel:'YOUR FORCE — INS GODAVARI & INS KRISHNA',
+    ship:['Class','Type 14 / 15 ASW Frigates','Displacement','1,180–1,450 tons','Speed','27 knots','Main Armament','4.5-inch guns · depth charges','Status','At routine readiness — Bombay harbour','Crew','~150 officers &amp; men each']
+  },
+  pakistan: {
+    label:'MISSION 02 — PAKISTAN NAVY', title:'OPERATION: SILENT HUNTER', date:'NOV 1971 — BAY OF BENGAL',
+    intel:`INS <b>Vikrant</b> — India's sole aircraft carrier — has been deployed to the Bay of Bengal. If she operates freely, she will provide close air support over East Pakistan and strangle Pakistani supply lines.<br><br>PNS <b>Ghazi</b> has been tasked with her destruction. You have one boat, 10 torpedoes, and the element of surprise. The Indians believe they are safe.<br><br>Intel suggests Vikrant is being provisioned at <b>Visakhapatnam</b>. She must be found and sunk before war is declared.`,
+    objectives:['Locate INS Vikrant','Sink INS Vikrant by torpedo','Withdraw to Karachi safely'],
+    shipLabel:'YOUR VESSEL — PNS GHAZI',
+    ship:['Class','Tench-class (ex-USS Diablo)','Displacement','1,570 tons surfaced','Range','11,000 km','Torpedoes','10 × Mk.14 / Mk.37','Max Depth','~120m operational','Crew','85 officers &amp; men']
+  },
+  india: {
+    label:'MISSION 02 — INDIAN NAVY, EASTERN FLEET', title:'OPERATION: GUARDIAN', date:'NOV 1971 — BAY OF BENGAL',
+    intel:`Signals intelligence confirms PNS <b>Ghazi</b> has departed Karachi. A Tench-class submarine with an 11,000km range — she can reach the Bay of Bengal and hunt there for weeks.<br><br>Her target is almost certainly INS <b>Vikrant</b>. You command INS <b>Rajput</b>, tasked with Vikrant's protection. You have extraordinary authority to act pre-emptively.<br><br>The trap must be set before Ghazi arrives. Vikrant must be moved. The deception must be perfect. And when Ghazi comes — she must not leave.`,
+    objectives:['Confirm Ghazi\'s position and intentions','Execute deception — draw Ghazi to Visakhapatnam','Lay the trap: mines and ASW cordon','Destroy or neutralise PNS Ghazi'],
+    shipLabel:'YOUR VESSEL — INS RAJPUT',
+    ship:['Class','Type 14 Blackwood-class ASW Frigate','Displacement','1,180 tons','Speed','27 knots','Weapons','Depth charges · ASW mortar · 4.5in gun','Sonar','Type 174 / 162 / 170 suite','Crew','150 officers &amp; men']
+  },
+  trident_pakistan: {
+    label:'MISSION 03 \u2014 PAKISTAN NAVY \u00B7 KARACHI COMMAND', title:'OPERATION: TRIDENT', date:'DECEMBER 4, 1971 \u2014 ARABIAN SEA',
+    intel:`The Arabian Sea is quiet. The 1971 war is four days old \u2014 the fighting is on land, in East Pakistan, at the Punjab border. Nobody expects the Indian Navy to strike <b>Karachi</b> itself.<br><br>But something is out there tonight. Fast contacts on the coastal radar at Ormara, bearing south-west. India has acquired Soviet <b>P-15 Termit</b> anti-ship missiles and fitted them to small, fast Vidyut-class missile boats. Pakistan intelligence has not confirmed their operational deployment.<br><br>You are the Duty Officer at Karachi Naval Headquarters. The harbour is lit. <b>PNS Khaibar</b> is at the pier. The <b>Kemari oil terminal</b> is fully exposed. You have one hour \u2014 if the contacts keep coming.`,
+    objectives:['Detect the approaching threat in time','Issue timely defensive orders','Save as many ships and crew as possible','File accurate after-action report'],
+    shipLabel:'YOUR STATION \u2014 KARACHI NAVAL HQ',
+    ship:['Post','Duty Officer, Karachi NHQ','Assets Available','PNS Khaibar, PNS Muhafiz','AA Defences','Harbour guns, limited','Threat','Unknown fast contacts, bearing SW','Warning Time','Approx. 60 minutes (if alerted)','Crew at Risk','~1,400 across harbour installations']
+  },
+  trident_india: {
+    label:'MISSION 03 \u2014 INDIAN NAVY \u00B7 TASK FORCE 25', title:'OPERATION: TRIDENT', date:'DECEMBER 4\u20135, 1971 \u2014 ARABIAN SEA',
+    intel:`The date is December 4, 1971. War is four days old. India has a secret it has kept from Pakistan for years: <b>Task Force 25</b> \u2014 three Vidyut-class missile boats armed with <b>P-15 Termit</b> anti-ship missiles, acquired from the Soviet Union and operated in complete secrecy.<br><br>Tonight they will be used in combat for the first time in South Asian history.<br><br>The target is <b>Karachi harbour</b> \u2014 Pakistan\'s main naval base and commercial lifeline. <b>PNS Khaibar</b> is confirmed in port. The <b>Kemari oil terminal</b> supplies the entire western theatre. Twelve missiles. One night. Naval HQ has authorised the strike without hesitation.`,
+    objectives:['Reach launch position undetected','Launch P-15 Termit salvo on Karachi','Strike PNS Khaibar and harbour assets','Withdraw Task Force 25 to safety'],
+    shipLabel:'YOUR FORCE \u2014 TASK FORCE 25',
+    ship:['Vessels','INS Nipat, Nirghat, Veer','Class','Vidyut-class (OSA-I derivative)','Speed','40 knots','Missiles','4 \u00D7 P-15 Termit per boat (12 total)','Range (missile)','40 kilometres','Crew','~15 officers &amp; men per boat']
+  },
+  hangor_pakistan: {
+    label:'MISSION 04 \u2014 PAKISTAN NAVY \u00B7 PNS HANGOR', title:'OPERATION: LAST WATCH', date:'DECEMBER 9, 1971 \u2014 ARABIAN SEA',
+    intel:`The date is December 9, 1971. The war in the east is already lost. But in the Arabian Sea, Pakistan still has one weapon: <b>PNS Hangor</b>, a Daphn\u00E9-class diesel-electric submarine \u2014 French-built, quiet beyond anything the Indian Navy expects, crewed by men trained with the Marine Nationale.<br><br>For three days, Hangor has been tracking two Indian Type 14 frigates \u2014 INS <b>Kukri</b> and INS <b>Kirpan</b> \u2014 running an anti-submarine sweep 80km south of the Pakistani coast. Their patrol pattern is textbook. Predictable. Tonight, at 20:45, their tracks converge to the closest point of approach.<br><br>This will be the <b>first submarine torpedo attack in Asian waters since the Second World War</b>. The tubes are flooded. The attack computer is running.`,
+    objectives:['Track the Indian frigate squadron','Acquire a clean firing solution','Torpedo INS Kukri','Withdraw PNS Hangor safely'],
+    shipLabel:'YOUR VESSEL \u2014 PNS HANGOR',
+    ship:['Class','Daphn\u00E9-class diesel-electric submarine','Displacement','700 tons submerged','Torpedoes','8 \u00D7 L3 acoustic homing torpedoes','Max Depth','300m operational','Silent Speed','3 knots (ultra-quiet)','Crew','45 officers &amp; men']
+  },
+  hangor_india: {
+    label:'MISSION 04 \u2014 INDIAN NAVY \u00B7 INS KIRPAN', title:'OPERATION: LAST WATCH', date:'DECEMBER 9, 1971 \u2014 ARABIAN SEA',
+    intel:`The date is December 9, 1971. INS <b>Kirpan</b> and INS <b>Kukri</b> have been on anti-submarine sweep pattern DELTA for two days in the Western Arabian Sea. Four nights ago, Operation Trident shook Karachi to its foundations. The fires on the Kemari oil terminal are still visible from the coast.<br><br>You are executive officer aboard INS Kirpan. By all assessments, no Pakistani submarine is operating this far south. The night is calm. Sea state 1. Your sonar operator calls it excellent conditions.<br><br>At 20:28, the Type 174 sonar returns an anomaly. Bearing <b>265\u00B0</b>. Range 2.4km. Faint. Slow. Consistent. <b>PNS Hangor</b> has been hunting your squadron for 72 hours. You have minutes to act \u2014 before she does.`,
+    objectives:['Detect the Pakistani submarine','Protect INS Kukri','Save Kukri\'s crew','Report contact to fleet command'],
+    shipLabel:'YOUR VESSEL \u2014 INS KIRPAN',
+    ship:['Class','Type 14 Blackwood-class ASW Frigate','Displacement','1,180 tons','Speed','27 knots','Weapons','Depth charges \u00B7 ASW mortar \u00B7 4.5in gun','Sonar','Type 174 / 162 / 170 suite','Crew','150 officers &amp; men']
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  RESULT OUTCOMES
+// ═══════════════════════════════════════════════════════════════
+function computeResult() {
+  const f = S.flags;
+  // ── DWARKA OUTCOMES ──
+  if (CURRENT_CAMPAIGN === 'dwarka') {
+    if (CURRENT_SIDE === 'pakistan') {
+      if (f.second_pass && f.fast_withdraw)
+        return {cls:'success', title:'RADAR DESTROYED', body:'The second pass put the radar tower in the sea. The flotilla runs south at 30 knots, clearing the coast before the IAF Hunters arrive. Commodore Anwar signals Karachi: mission complete. Pakistan has demonstrated that its navy can strike Indian soil with impunity.', hist:'Historical note: The raid on Dwarka on September 7, 1965 was led by the PNS Badr. The Pakistani flotilla fired approximately 100–200 shells at the Dwarka radar station. India officially claimed the radar remained operational; Pakistan claimed it was destroyed. The Indian Navy\'s complete failure to respond became a defining humiliation that drove naval expansion and eventually the decisive 1971 campaign.'};
+      if (f.second_pass && f.engaged_air)
+        return {cls:'partial', title:'MISSION ACHIEVED — SHIPS DAMAGED', body:'The radar is gone — but two destroyers took hits from Indian Hunters during the withdrawal. Commodore Anwar signals Karachi with damaged ships and a destroyed target. The mission is a success. The cost was not nothing.', hist:'Historical note: In reality, the Indian Air Force scrambled aircraft from Jamnagar but arrived after the Pakistani flotilla had already withdrawn. No air-to-surface engagement took place. The Pakistanis withdrew cleanly — which made the Indian Navy\'s inaction even harder to defend.'};
+      if (f.radar_targeted || f.close_approach)
+        return {cls:'partial', title:'DWARKA BOMBARDED', body:'The radar installation has taken heavy hits. Whether it was destroyed remains disputed — India claims it stayed operational; Pakistan claims a kill. Either way, the mission has been executed and the Indian Navy chose not to respond. The 25th Destroyer Squadron returns to Karachi.', hist:'Historical note: The true extent of damage to Dwarka\'s radar installation was never independently verified. Both sides claimed the outcome that suited their narrative. What was not disputed: the Indian Navy did not leave port. That inaction resonated for years.'};
+      return {cls:'partial', title:'DWARKA STRUCK', body:'The flotilla has bombarded Dwarka. Damage assessment is uncertain. The Indian Navy did not respond. The political objective — demonstrating Pakistani naval dominance in the Arabian Sea — has been achieved, even if the radar may still be partially functional.', hist:'Historical note: Operation Dwarka was Pakistan\'s most audacious naval action of the 1965 war. It succeeded primarily because India chose not to contest it. The Indian Navy\'s leadership cited lack of air cover and orders from above. Many Indian naval officers never forgave the institution for that night.'};
+    } else {
+      // India side
+      if (f.engaged_enemy)
+        return {cls:'partial', title:'INDIA FIGHTS BACK', body:'Godavari and Krishna close the Pakistani formation and open fire. The exchange lasts eleven minutes. One destroyer takes hits. One Indian frigate is damaged. The Pakistanis complete their bombardment and withdraw — but they did not do so unopposed. Tonight, India was there.', hist:'Historical note: This did not happen. The Indian Navy did not sortie. In reality, two frigates were at Bombay, and the order to intercept was never given. The ships stayed in harbour while Dwarka burned. Rear Admiral Krishnan later called it the most shameful night of his career.'};
+      if (f.shadowed)
+        return {cls:'partial', title:'INDIA SHOWED UP', body:'Godavari and Krishna shadow the Pakistani formation throughout the attack. They broadcast the flotilla\'s position. They cannot stop the bombardment — but they are present, and they are watching. The Pakistani commander notes their presence. It will factor into his report.', hist:'Historical note: In reality, no Indian warship went to sea that night. The choice to shadow rather than engage would have been the minimum acceptable response. What actually happened was total inaction.'};
+      if (f.vowed_change)
+        return {cls:'partial', title:'A PROMISE IN THE DARK', body:'You cannot undo tonight. Dwarka was bombarded and the Indian Navy was not there. But the after-action report you file tonight — direct, damning, and explicit about what must change — finds its way to the right desks. Naval expansion begins. Funding increases. By 1971, the Indian Navy will be unrecognisable.', hist:'Historical note: The shame of Operation Dwarka was a genuine catalyst. India invested heavily in its navy through the late 1960s, acquired Soviet Foxtrot submarines, and built the offensive capacity that made the 1971 campaigns possible. The humiliation became fuel.'};
+      return {cls:'fail', title:'THE NIGHT INDIA STAYED HOME', body:'Dwarka is bombarded. The radar installation is hit. The Indian Navy is in port. The incident report is filed and forgotten. Nothing changes. In 1971, the navy will be asked to fight — and it will not have learned this lesson.', hist:'Historical note: This is what actually happened on September 7, 1965. The Indian Navy did not respond to the attack on Dwarka. Officially, it was justified by the absence of air cover and unclear orders. Unofficially, many regarded it as one of the great failures of institutional courage in the service\'s early history.'};
+    }
+  }
+  // ── TRIDENT OUTCOMES ──
+  if (CURRENT_CAMPAIGN === 'trident') {
+    if (CURRENT_SIDE === 'trident_pakistan') {
+      if (f.full_alert && f.khaibar_sortied && f.prioritised_rescue)
+        return {cls:'partial', title:'KHAIBAR LOST \u2014 CREW SAVED', body:'PNS Khaibar is on the bottom of the Arabian Sea. But your rapid rescue response pulled survivors from the water. Naval HQ has the first coherent picture of what happened. The Indian missile boats are already 200 kilometres away and accelerating. Pakistan lost two warships tonight. But not every man.', hist:'Historical note: PNS Khaibar was sunk on December 4\u20135, 1971 by P-15 Termit missiles fired from Indian missile boats. PNS Muhafiz was also lost. The attack lasted minutes. It was the first use of anti-ship missiles in South Asian naval warfare, and a complete tactical surprise.'};
+      if (f.full_alert && f.held_in_port)
+        return {cls:'partial', title:'HARBOUR DEFENCES HELD \u2014 KEMARI BURNS', body:'Khaibar was recalled before the missiles arrived. Some ships were saved by the harbour\'s natural cover. But the Kemari oil terminal is a wall of fire \u2014 it will burn for seven days. Pakistan has lost its oil supply infrastructure. The war at sea has changed forever in a single night.', hist:'Historical note: The Kemari oil terminal fires were visible from the Gujarat coast across the sea. The fires burned for seven days. The attack exposed catastrophic gaps in Pakistan\'s coastal defence and naval intelligence.'};
+      if (f.full_alert && f.khaibar_sortied)
+        return {cls:'fail', title:'KHAIBAR SUNK', body:'You were alert, and you acted. But Khaibar was caught in open water when the missiles struck. She fought as long as she could. PNS Khaibar sank with heavy casualties. Muhafiz followed minutes later. The Indian missile boats are gone into the southern night.', hist:'Historical note: PNS Khaibar went down in minutes. The P-15 Termit struck her engine room and bow in quick succession. She had no defence against the weapon \u2014 no Pakistani vessel did.'};
+      if (f.scatter_order)
+        return {cls:'fail', title:'KARACHI BURNS', body:'The scatter order was brave but futile. Missiles travel at Mach 0.9. Ships travel at 30 knots. The mathematics do not lie. Three vessels were struck. The Kemari tanks are exploding in sequence. Karachi harbour is unrecognisable. The war has come home in a way no one imagined.', hist:'Historical note: Operation Trident struck Karachi on the night of December 4\u20135, 1971. India lost no ships, no men. It was the most asymmetric naval engagement in South Asian history \u2014 a handful of small boats defeating a major naval installation.'};
+      return {cls:'fail', title:'OPERATION TRIDENT \u2014 PAKISTAN\'S DARKEST NIGHT', body:'Karachi harbour is burning. Two warships are on the bottom. The Kemari oil terminal will take a week to extinguish. The Indian missile boats are already gone \u2014 fast, small, invisible. Pakistan\'s navy has just met a weapon it had no answer for, on a night it had no warning. The war has changed.', hist:'Historical note: Operation Trident on December 4\u20135, 1971 was India\'s most decisive naval action of the war. Task Force 25 \u2014 INS Nipat, Nirghat, and Veer \u2014 fired twelve P-15 Termit missiles at Karachi, sinking PNS Khaibar and PNS Muhafiz and setting the Kemari oil terminal ablaze for seven days. India suffered zero casualties.'};
+    } else {
+      // India Trident side
+      const hasSecond = f.second_strike;
+      const hasSplit  = f.split_strike;
+      const hasFull   = f.full_salvo;
+      if (hasSplit && hasSecond)
+        return {cls:'success', title:'DOUBLE STRIKE \u2014 KARACHI NIGHT', body:'Two strike runs on the same night. Twelve missiles first, then two more into the harbour basin. PNS Khaibar is gone. PNS Muhafiz is gone. Kemari burns. The harbour entrance is blocked by wreckage. Pakistan\'s Arabian Sea lifeline has been severed in a single night of perfect execution. Task Force 25 returns to Okha without a scratch.', hist:'Historical note: Operation Trident was one of the most tactically brilliant naval actions in modern South Asian history. The P-15 Termit had never been fired in anger in this theatre. Pakistan had no answer for it. INS Nipat, Nirghat, and Veer returned to Okha before Pakistan even confirmed where the attack had come from.'};
+      if (hasSplit || hasSecond)
+        return {cls:'success', title:'OPERATION TRIDENT \u2014 DECISIVE STRIKE', body:'Khaibar is sunk. Kemari is burning. The dual-axis strike paralysed Karachi harbour more completely than a single warship strike could have. The fires from Kemari cast light over the sea for sixty kilometres. Task Force 25 runs south at 40 knots, undetected, unharmed. This night will be studied in naval academies for a generation.', hist:'Historical note: The Kemari oil fires burned for seven days. The strategic impact of Operation Trident far exceeded its immediate tactical results. Karachi\'s port infrastructure was paralysed, and Pakistan\'s naval morale never recovered from the shock of an attack they had not thought possible.'};
+      if (hasFull)
+        return {cls:'success', title:'TRIDENT \u2014 KHAIBAR DESTROYED', body:'All twelve missiles found their targets. PNS Khaibar is on the seabed of the Arabian Sea. PNS Muhafiz has followed her. Karachi\'s harbour is shattered. Task Force 25 is already 200 kilometres south, running at 40 knots in the dark, untouched. The mission is complete beyond all expectation.', hist:'Historical note: Operation Trident on December 4\u20135, 1971 marked the first combat use of anti-ship missiles in South Asian warfare. The Indian Navy lost no ships and no men. It remains one of the cleanest naval victories in the history of warfare.'};
+      return {cls:'success', title:'TRIDENT \u2014 MISSION COMPLETE', body:'Karachi has been struck. Pakistan\'s naval capability in the Arabian Sea has been gutted in a single night. Task Force 25 has achieved something no Indian naval force had ever done: a decisive long-range strike on an enemy harbour, using weapons the enemy never knew were coming. Three small boats changed the war.', hist:'Historical note: December 4, 1971 is celebrated as Indian Navy Day. Operation Trident is its defining moment \u2014 an audacious, perfectly executed missile strike that transformed the Indian Navy\'s self-conception and permanently altered the naval balance in South Asia.'};
+    }
+  }
+  // ── GHAZI / 1971 OUTCOMES ──
+  if (CURRENT_SIDE === 'pakistan') {
+    if (f.held_off && f.ran_silent) return {cls:'partial', title:'GHAZI SURVIVES', body:'Commander Zadeh\'s instinct to stand off and his disciplined silent run south allowed Ghazi to slip the Indian cordon. She surfaced outside Karachi three days later — batteries flat, mission incomplete. But 85 men came home.', hist:'Historical note: The real PNS Ghazi was found on the seabed of Visakhapatnam harbour on 4 December 1971, in approximately 30 metres of water, with a massive explosion hole forward of the conning tower. The true cause — depth charges, naval mines, or an internal battery explosion — has never been definitively established.'};
+    if (f.surrendered) return {cls:'partial', title:'CREW SAVED', body:'The hardest order a submarine commander gives. Ghazi surfaces into the grey pre-dawn. Her 85 men file out of the hatches — they are prisoners of war. But they are alive. Commander Zadeh is last to emerge, carrying the boat\'s ensign.', hist:'Historical note: No survivors from PNS Ghazi were ever recovered. She went down with all hands — approximately 93 officers and men. Their families in Karachi were not officially informed of the loss for weeks.'};
+    if (f.fought_back) return {cls:'fail', title:'GHAZI LOST', body:'Fighting back was brave. The torpedo damaged INS Rajput — she would limp back to port. But it gave away Ghazi\'s exact position. Three depth-charge patterns walked across the hull. The pressure hull failed at 02:47. PNS Ghazi went to the bottom of the Bay of Bengal.', hist:'Historical note: India proclaimed a great victory. Pakistan never officially admitted the loss was due to enemy action. The wreck lies in approximately 30m of water off Visakhapatnam to this day.'};
+    if (f.entered_harbour) return {cls:'fail', title:'GHAZI LOST', body:'The harbour was mined. Indian naval intelligence had predicted exactly this approach. The detonation beneath Ghazi\'s keel was massive — she broke in two. The sea floor of Visakhapatnam harbour became the final resting place of 93 men.', hist:'Historical note: The real cause of Ghazi\'s loss remains disputed. Indian accounts credit INS Rajput\'s depth charges. Some evidence pointed to mines. Some to an internal hydrogen explosion from the battery compartment — a known issue on the ageing Tench-class boat.'};
+    return {cls:'fail', title:'MISSION FAILED', body:'Vikrant was never found. Ghazi, low on battery and hunted, could not escape the Indian ASW cordon. She did not return to Karachi.', hist:'Historical note: INS Vikrant was never at Visakhapatnam. The Indian Navy ran a masterful deception — fake radio traffic, bulk supply orders, inflated emissions — all designed to draw Ghazi into a trap. Vikrant went on to blockade East Pakistani ports unopposed.'};
+  } else {
+    // India
+    const hasDeception = f.decoy_set || f.defended_direct || f.vikrant_moving;
+    const hasMines = f.mines_laid || f.full_trap;
+    const hasEngaged = f.depth_charged || f.active_pinged || f.mortar_fired || f.saturated || f.trusted_mines;
+    if (hasMines && hasDeception && hasEngaged) return {cls:'success', title:'GHAZI DESTROYED', body:'The trap was perfect. Vikrant safe in Calcutta. Ghazi guided into a mined harbour by a flawless deception operation. INS Rajput\'s sonar confirmed the kill. Ninety-three Pakistani sailors went to the bottom. The Bay of Bengal now belongs to India.', hist:'Historical note: INS Vikrant went on to operate freely in the Bay of Bengal, her aircraft blockading East Pakistani ports. The naval blockade was a decisive factor in Pakistan\'s surrender in the east, leading to the creation of Bangladesh on 16 December 1971.'};
+    if (hasDeception && hasEngaged) return {cls:'success', title:'GHAZI NEUTRALISED', body:'Ghazi was driven off or destroyed through a combination of deception and aggressive ASW action. Vikrant remained protected throughout. The mission is a success — though the exact fate of Ghazi remains uncertain even in the post-war inquiry.', hist:'Historical note: Whether Ghazi was destroyed by INS Rajput\'s depth charges, by naval mines, or by an internal explosion was never confirmed. India claimed a kill. Pakistan listed her as lost to "unknown causes." The mystery has never been solved.'};
+    if (hasDeception) return {cls:'partial', title:'VIKRANT PROTECTED', body:'The deception held. Ghazi was drawn to Visakhapatnam and neutralised — though the kill shot is disputed. Vikrant operated freely in the Bay of Bengal throughout the war. The mission objective was achieved, even if not all steps went to plan.', hist:'Historical note: INS Vikrant\'s aircraft flew over 2,000 sorties during the 1971 war, providing decisive close air support over East Pakistan and enforcing a naval blockade that strangled Pakistani supply lines to the east.'};
+    return {cls:'fail', title:'VIKRANT EXPOSED', body:'Without a coherent deception plan, Ghazi was able to locate and approach Vikrant. The carrier sustained damage. The war in the east hung in the balance. A painful lesson in the importance of intelligence operations.', hist:'Historical note: In reality, the Indian deception operation was masterfully executed, partly based on intelligence that Ghazi had requested submarine-specific lube oil via a radio transmission — inadvertently revealing her presence in the Bay of Bengal.'};
+  }
+  // ── HANGOR OUTCOMES ──
+  if (CURRENT_CAMPAIGN === 'hangor') {
+    if (CURRENT_SIDE === 'hangor_pakistan') {
+      if (f.double_shot && f.ran_deep)
+        return {cls:'success', title:'HANGOR\'S FINEST HOUR', body:'Two torpedoes. Both ran true. INS Kukri is on the seabed. You went deep before Kirpan could organise a response. By midnight, Hangor is 20km south and fading from every sonar in the Arabian Sea. She will reach Makran in four days, undetected, with 45 men and her name in the history books.', hist:'Historical note: PNS Hangor fired two L3 torpedoes at INS Kukri on the night of December 9, 1971. Both struck. Kukri sank in under two minutes. 127 of her 194 crew were lost. Captain M.N. Mulla was last seen on his bridge. Hangor escaped and returned to Karachi, receiving a Presidential citation — the most decorated warship in Pakistan\'s history.'};
+      if (f.double_shot && f.fired_kirpan)
+        return {cls:'success', title:'TWO SHIPS DOWN', body:'Kukri sank in 90 seconds. Kirpan took a hit — not fatal, but she is burning and disorganised. Hangor runs south in the dark with an empty tube and a full complement. Pakistan\'s last ace has been played, and it drew blood from both frigates.', hist:'Historical note: In reality, INS Kirpan was not struck. Hangor fired a third torpedo that missed. Kirpan survived and went on to recover Kukri\'s survivors. The attack was the first submarine torpedo success in Asian waters since the Second World War.'};
+      if (f.single_shot && f.ran_deep)
+        return {cls:'success', title:'HANGOR ESCAPES', body:'One torpedo, one kill. Hangor went deep before Kirpan could find her. A clean, disciplined action. Kukri is gone. Hangor is running south into deep water where no Indian sonar will find her. The mission is complete.', hist:'Historical note: PNS Hangor\'s escape was as remarkable as her attack. INS Kirpan dropped depth charges in the area for hours, but Hangor had already slipped into the deep water thermal layer and returned to Karachi four days later.'};
+      if (f.single_shot || f.double_shot)
+        return {cls:'partial', title:'KUKRI SUNK \u2014 HANGOR HUNTED', body:'INS Kukri is gone \u2014 but the withdrawal has been messy. Kirpan has a rough bearing. The depth charges are getting closer. Hangor runs south with damage and low battery, the sea above her alive with the sound of a frigate that wants revenge.', hist:'Historical note: INS Kirpan dropped depth charges in a search pattern for several hours after Kukri sank. Whether she ever had a true contact on Hangor is disputed. Hangor survived and escaped to Karachi.'};
+      return {cls:'fail', title:'OPPORTUNITY LOST', body:'The firing solution was there. The window opened and closed. Hangor withdraws without a shot fired, her battery draining on the long run south. The crew is safe. The history books will not mention this night.', hist:'Historical note: PNS Hangor was Pakistan\'s most capable submarine — one of the finest Daphn\u00E9-class vessels in service anywhere in the world. Her crew trained with the French Navy and earned a reputation for precision that the December 9 attack fully justified.'};
+    } else {
+      // India — Kirpan side
+      if (f.aggressive_asw && f.went_to_rescue && f.recovered_survivors)
+        return {cls:'partial', title:'YOU TRIED EVERYTHING', body:'You turned toward the contact. You were not fast enough to warn Kukri. You went to the rescue and pulled 67 men from the oil-dark water. You filed the report. What more could one ship do? History will not blame INS Kirpan. History will mourn INS Kukri.', hist:'Historical note: INS Kirpan recovered 67 survivors from INS Kukri. 127 men were lost, including Captain M.N. Mulla, who remained on his bridge as his ship went under. He was posthumously awarded the Maha Vir Chakra \u2014 India\'s second-highest military honour.'};
+      if (f.went_to_rescue && f.recovered_survivors)
+        return {cls:'partial', title:'67 MEN HOME', body:'Kirpan could not save Kukri. But she saved 67 of her crew. In the pre-dawn darkness, Kirpan circles through the debris with searchlights blazing, pulling men from the sea until no more can be found. The submarine is long gone. These men are here.', hist:'Historical note: The recovery of 67 survivors from INS Kukri was one of the most difficult rescue operations of the 1971 war. Many were injured, covered in fuel oil, and had been in the dark water for hours.'};
+      if (f.pursued_sub && f.filed_report)
+        return {cls:'partial', title:'CONTACT PROSECUTED', body:'Kukri is gone. But you didn\'t let Hangor simply vanish. Depth charges went into the contact area. A full report went to Western Command within the hour. The intelligence you built tonight helped close off Hangor\'s escape corridor \u2014 though she slipped through regardless.', hist:'Historical note: INS Kirpan\'s sonar contact report was one of the most detailed filed during the 1971 Arabian Sea campaign. It was later used to model Pakistani submarine operating patterns in the western theatre.'};
+      if (f.went_to_rescue || f.recovered_survivors || f.filed_report)
+        return {cls:'partial', title:'KUKRI\'S LAST NIGHT', body:'There was nothing you could have done to prevent this. PNS Hangor was patient, precise, and invisible. What you did with the aftermath \u2014 the rescue, the report \u2014 mattered more than the battle itself. The Navy counts its survivors. History counts the fallen.', hist:'Historical note: The sinking of INS Kukri was the only Indian Navy vessel lost in the 1971 war. She went down in under two minutes after being struck by two L3 torpedoes. Captain Mulla\'s decision to remain on his bridge passed into Indian naval legend.'};
+      return {cls:'fail', title:'KUKRI SUNK \u2014 ALL HANDS LOST', body:'INS Kukri is gone. The submarine escaped. The darkness and confusion of this night claims too many. The after-action report will be brutal. Kirpan was there. She was not enough.', hist:'Historical note: INS Kukri sank on December 9, 1971. She is the last Indian Navy vessel to be lost in combat. Her wreck lies in the Arabian Sea at a depth that makes recovery impossible. A memorial to her crew stands at Dwarka, on the coast she once protected.'};
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CAMPAIGN SELECTION
+// ═══════════════════════════════════════════════════════════════
+function selectCampaign(id) {
+  AMB.start(); // lazy-init audio on first user gesture
+  CURRENT_CAMPAIGN = id;
+  // Populate the side-select screen dynamically
+  const isDwarka  = id === 'dwarka';
+  const isTrident = id === 'trident';
+  const isHangor  = id === 'hangor';
+  const indSide  = isDwarka ? 'dwarka_india'    : isTrident ? 'trident_india'    : isHangor ? 'hangor_india'    : 'india';
+  const pakSide  = isDwarka ? 'dwarka_pakistan' : isTrident ? 'trident_pakistan' : isHangor ? 'hangor_pakistan' : 'pakistan';
+  const opTitle  = isDwarka ? 'OPERATION: DWARKA \u2014 SEPT 7, 1965' : isTrident ? 'OPERATION: TRIDENT \u2014 DEC 4, 1971' : isHangor ? 'OPERATION: LAST WATCH \u2014 DEC 9, 1971' : 'OPERATION: GHOST HUNT \u2014 DEC 1971';
+  const indNation = isDwarka ? '\uD83C\uDDEE\uD83C\uDDF3 INDIAN NAVY \u2014 WESTERN COMMAND' : isTrident ? '\uD83C\uDDEE\uD83C\uDDF3 INDIAN NAVY \u2014 WESTERN FLEET' : isHangor ? '\uD83C\uDDEE\uD83C\uDDF3 INDIAN NAVY \u2014 WESTERN FLEET' : '\uD83C\uDDEE\uD83C\uDDF3 INDIAN NAVY \u2014 EASTERN FLEET';
+  const indShip  = isDwarka ? 'INS GODAVARI / KRISHNA' : isTrident ? 'TASK FORCE 25' : isHangor ? 'INS KIRPAN' : 'INS RAJPUT';
+  const indClass = isDwarka ? 'Type 14/15 ASW Frigates \u2014 Bombay' : isTrident ? 'Vidyut-class missile boats \u2014 3 vessels' : isHangor ? 'Type 14 Blackwood-class ASW Frigate' : 'Type 14 Blackwood-class ASW Frigate';
+  const indRole  = isDwarka ? 'A Pakistani flotilla is heading for Dwarka. Two frigates in harbour. No air cover. No clear orders. What does the Indian Navy do tonight?' : isTrident ? 'Three missile boats. Twelve P-15 Termit missiles. Target: Karachi harbour. India\u2019s navy has a new weapon \u2014 and tonight they will use it for the first time.' : isHangor ? 'A faint sonar contact. Bearing 265\u00B0. It could be a thermal layer. It could be PNS Hangor. You have minutes to decide before INS Kukri is gone.' : 'Protect INS Vikrant from PNS Ghazi. Run the deception. Lay the trap. Hunt the hunter.';
+  const indArm   = isDwarka ? 'Armament: 4.5-inch guns \u00B7 Depth charges' : isTrident ? 'Armament: 4 \u00D7 P-15 Termit ASM per boat (12 total)' : isHangor ? 'Armament: Depth charges \u00B7 ASW mortars \u00B7 4.5in guns \u00B7 Sonar' : 'Armament: Depth charges \u00B7 ASW mortars \u00B7 4.5in guns \u00B7 Sonar';
+  const indCrew  = isDwarka ? '~150 officers &amp; men each' : isTrident ? '~15 officers &amp; men per boat' : isHangor ? '150 officers &amp; men' : '150 officers &amp; men';
+  const pakShip  = isDwarka ? '25TH DESTROYER SQUADRON' : isTrident ? 'KARACHI NAVAL HQ' : isHangor ? 'PNS HANGOR' : 'PNS GHAZI';
+  const pakClass = isDwarka ? '7 warships \u2014 light cruiser + destroyers' : isTrident ? 'Duty Officer \u2014 Karachi Naval Command' : isHangor ? 'Daphn\u00E9-class diesel-electric submarine' : 'Tench-class diesel-electric submarine (ex-USS Diablo)';
+  const pakRole  = isDwarka ? 'Steam 320km south from Karachi. Hit Dwarka\u2019s radar station. Prove Pakistan rules the Arabian Sea. India is not coming.' : isTrident ? 'Three unidentified fast contacts are 75km out and closing. The Indian Navy has a weapon Pakistan has never seen before. You have sixty minutes to decide.' : isHangor ? 'Three days. You have been tracking these frigates for three days. Tonight the window opens. One clean shot. Then disappear into the deep.' : 'Slip into the Bay of Bengal undetected. Find INS Vikrant \u2014 India\u2019s only aircraft carrier. Put her on the bottom.';
+  const pakArm   = isDwarka ? 'Armament: 6-inch and 4-inch naval guns' : isTrident ? 'Available: PNS Khaibar, PNS Muhafiz, harbour AA guns' : isHangor ? 'Armament: 8 \u00D7 L3 acoustic homing torpedoes' : 'Armament: 10 \u00D7 Mk.14 / Mk.37 torpedoes';
+  const pakCrew  = isDwarka ? '~1,200 across 7 ships' : isTrident ? '~1,400 across harbour installations' : isHangor ? '45 officers &amp; men' : '85 officers &amp; men';
+  const sideScreen = document.getElementById('screen-side');
+  sideScreen.innerHTML =
+    '<div class="side-header">SELECT YOUR ALLEGIANCE</div>' +
+    '<div class="side-title-main">' + opTitle + '</div>' +
+    '<div class="side-cards">' +
+      '<div class="side-card" onclick="selectSide(\'' + indSide + '\')">' +
+        '<div class="side-card-nation">' + indNation + '</div>' +
+        '<div class="side-card-name">' + indShip + '</div>' +
+        '<div class="side-card-ship">' + indClass + '</div>' +
+        '<hr class="side-card-divider">' +
+        '<div class="side-card-role">' + indRole + '</div>' +
+        '<div class="side-card-stat">' + indArm + '</div>' +
+        '<div class="side-card-stat">Crew: ' + indCrew + '</div>' +
+        '<button class="side-btn">&#9658; PLAY AS INDIA</button>' +
+      '</div>' +
+      '<div class="side-vs">&#9876;</div>' +
+      '<div class="side-card" onclick="selectSide(\'' + pakSide + '\')">' +
+        '<div class="side-card-nation">&#127477;&#127472; PAKISTAN NAVY</div>' +
+        '<div class="side-card-name">' + pakShip + '</div>' +
+        '<div class="side-card-ship">' + pakClass + '</div>' +
+        '<hr class="side-card-divider">' +
+        '<div class="side-card-role">' + pakRole + '</div>' +
+        '<div class="side-card-stat">' + pakArm + '</div>' +
+        '<div class="side-card-stat">Crew: ' + pakCrew + '</div>' +
+        '<button class="side-btn">&#9658; PLAY AS PAKISTAN</button>' +
+      '</div>' +
+    '</div>';
+  hide('screen-campaign');
+  show('screen-side');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SIDE SELECTION
+// ═══════════════════════════════════════════════════════════════
+function selectSide(side) {
+  CURRENT_SIDE = side;
+  const d = BRIEFING_DATA[side];
+  document.getElementById('brief-label').textContent = d.label;
+  document.getElementById('brief-title').textContent = d.title;
+  document.getElementById('brief-date').textContent = d.date;
+  document.getElementById('brief-intel').innerHTML = d.intel;
+  document.getElementById('brief-objectives').innerHTML = d.objectives.map(o=>`<li>${o}</li>`).join('');
+  document.getElementById('brief-ship-label').textContent = d.shipLabel;
+  let shipHTML = '';
+  for(let i=0;i<d.ship.length;i+=2) shipHTML += `<span class="brief-ship-stat">${d.ship[i]}:</span><span class="brief-ship-val">${d.ship[i+1]}</span>`;
+  document.getElementById('brief-ship').innerHTML = shipHTML;
+
+  // Reset state
+  const _ammoInit = side==='pakistan'?10 : side==='dwarka_pakistan'?40 : side==='dwarka_india'?20 : side==='trident_india'?12 : side==='trident_pakistan'?20 : side==='hangor_pakistan'?8 : 26;
+  S.hull=100; S.crew=100; S.ammo=_ammoInit; S.fuel=100;
+  S.phase=0; S.flags={}; S.objDone=[];
+
+  hide('screen-side');
+  show('screen-briefing');
+  mapAnimInterval = setInterval(drawBriefingMap, 50);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GAME START
+// ═══════════════════════════════════════════════════════════════
+function startGame() {
+  if(mapAnimInterval) clearInterval(mapAnimInterval);
+  hide('screen-briefing');
+  const g = document.getElementById('screen-game');
+  g.style.display = 'flex';
+
+  // Configure HUD for side + campaign
+  const isPak     = CURRENT_SIDE === 'pakistan' || CURRENT_SIDE === 'dwarka_pakistan' || CURRENT_SIDE === 'trident_pakistan' || CURRENT_SIDE === 'hangor_pakistan';
+  const isDwarka  = CURRENT_CAMPAIGN === 'dwarka';
+  const isTrident = CURRENT_CAMPAIGN === 'trident';
+  const isHangor  = CURRENT_CAMPAIGN === 'hangor';
+  if (isDwarka) {
+    document.getElementById('hud-ship').textContent    = isPak ? '25TH DESTROYER SQN' : 'INS GODAVARI / KRISHNA';
+    document.getElementById('hud-mission').textContent = isPak ? 'OPERATION: DWARKA' : 'OPERATION: VIGIL';
+    document.getElementById('hud-badge').textContent   = isPak ? 'PAKISTAN NAVY' : 'INDIAN NAVY';
+    document.getElementById('lbl-ammo').textContent    = isPak ? 'SHELLS' : 'ROUNDS';
+    document.getElementById('lbl-fuel').textContent    = 'FUEL';
+    document.getElementById('val-ammo').textContent    = isPak ? '40' : '20';
+    S.hull=100; S.crew=100; S.ammo=isPak?40:20; S.fuel=100;
+  } else if (isTrident) {
+    document.getElementById('hud-ship').textContent    = isPak ? 'KARACHI NAVAL HQ' : 'TASK FORCE 25';
+    document.getElementById('hud-mission').textContent = 'OPERATION: TRIDENT';
+    document.getElementById('hud-badge').textContent   = isPak ? 'PAKISTAN NAVY' : 'INDIAN NAVY';
+    document.getElementById('lbl-ammo').textContent    = isPak ? 'SHELLS' : 'MISSILES';
+    document.getElementById('lbl-fuel').textContent    = 'FUEL';
+    document.getElementById('val-ammo').textContent    = isPak ? '20' : '12';
+    S.hull=100; S.crew=100; S.ammo=isPak?20:12; S.fuel=100;
+  } else if (isHangor) {
+    document.getElementById('hud-ship').textContent    = isPak ? 'PNS HANGOR' : 'INS KIRPAN';
+    document.getElementById('hud-mission').textContent = 'OPERATION: LAST WATCH';
+    document.getElementById('hud-badge').textContent   = isPak ? 'PAKISTAN NAVY' : 'INDIAN NAVY';
+    document.getElementById('lbl-ammo').textContent    = isPak ? 'TORPS' : 'D.CHARGES';
+    document.getElementById('lbl-fuel').textContent    = isPak ? 'BATTERY' : 'FUEL';
+    document.getElementById('val-ammo').textContent    = isPak ? '8' : '26';
+    S.hull=100; S.crew=100; S.ammo=isPak?8:26; S.fuel=100;
+  } else {
+    document.getElementById('hud-ship').textContent    = isPak ? 'PNS GHAZI' : 'INS RAJPUT';
+    document.getElementById('hud-mission').textContent = isPak ? 'OPERATION: SILENT HUNTER' : 'OPERATION: GUARDIAN';
+    document.getElementById('hud-badge').textContent   = isPak ? 'PAKISTAN NAVY' : 'INDIAN NAVY';
+    document.getElementById('lbl-ammo').textContent    = isPak ? 'TORPS' : 'D.CHARGES';
+    document.getElementById('lbl-fuel').textContent    = isPak ? 'BATTERY' : 'FUEL';
+    document.getElementById('val-ammo').textContent    = isPak ? '10' : '26';
+  }
+
+  drawRadar();
+  renderPhase(0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PHASE RENDERING
+// ═══════════════════════════════════════════════════════════════
+function getPhases() {
+  if (CURRENT_CAMPAIGN === 'dwarka')   return CURRENT_SIDE === 'dwarka_pakistan'   ? DWARKA_PAK_PHASES   : DWARKA_IND_PHASES;
+  if (CURRENT_CAMPAIGN === 'trident')  return CURRENT_SIDE === 'trident_pakistan'  ? TRIDENT_PAK_PHASES  : TRIDENT_IND_PHASES;
+  if (CURRENT_CAMPAIGN === 'hangor')   return CURRENT_SIDE === 'hangor_pakistan'   ? HANGOR_PAK_PHASES   : HANGOR_IND_PHASES;
+  return CURRENT_SIDE === 'pakistan' ? PAK_PHASES : IND_PHASES;
+}
+function getObjectives() {
+  if (CURRENT_CAMPAIGN === 'dwarka')   return CURRENT_SIDE === 'dwarka_pakistan'   ? DWARKA_PAK_OBJECTIVES   : DWARKA_IND_OBJECTIVES;
+  if (CURRENT_CAMPAIGN === 'trident')  return CURRENT_SIDE === 'trident_pakistan'  ? TRIDENT_PAK_OBJECTIVES  : TRIDENT_IND_OBJECTIVES;
+  if (CURRENT_CAMPAIGN === 'hangor')   return CURRENT_SIDE === 'hangor_pakistan'   ? HANGOR_PAK_OBJECTIVES   : HANGOR_IND_OBJECTIVES;
+  return CURRENT_SIDE === 'pakistan' ? PAK_OBJECTIVES : IND_OBJECTIVES;
+}
+
+function renderPhase(idx) {
+  const phases = getPhases();
+  const p = phases[idx];
+  document.getElementById('phase-tag').textContent  = p.tag;
+  document.getElementById('hud-time').textContent   = p.time;
+  document.getElementById('phase-info').textContent = p.tag;
+  document.getElementById('sit-header').textContent = p.header;
+  document.getElementById('sit-text').innerHTML     = p.text;
+  document.getElementById('intel-box').textContent  = p.intel;
+  renderTools(p.tools);
+  document.getElementById('tool-feedback').textContent = '';
+  document.getElementById('feedback-box').classList.remove('visible');
+  document.getElementById('feedback-box').textContent  = '';
+  updateObjectives();
+  updateHUD();
+  S.radarContacts = p.radar;
+  const ca = document.getElementById('choices-area');
+  ca.innerHTML = p.choices.map((c,i) => `
+    <button class="choice-btn" onclick="choose(${idx},${i})">
+      <span class="choice-label">SELECT ACTION</span>
+      ${c.label}<br>
+      <span style="font-size:12px;color:#5a7a5a;display:block;margin-top:3px;">${c.desc}</span>
+    </button>`).join('');
+}
+
+function choose(phaseIdx, choiceIdx) {
+  const phases = getPhases();
+  const c = phases[phaseIdx].choices[choiceIdx];
+  document.querySelectorAll('.choice-btn').forEach(b=>{ b.disabled=true; });
+  if(c.fx.hull)  S.hull  = Math.max(0, Math.min(100, S.hull  + c.fx.hull));
+  if(c.fx.crew)  S.crew  = Math.max(0, Math.min(100, S.crew  + c.fx.crew));
+  if(c.fx.ammo)  S.ammo  = Math.max(0, S.ammo + (c.fx.ammo  || 0));
+  if(c.fx.fuel)  S.fuel  = Math.max(0, Math.min(100, S.fuel  + c.fx.fuel));
+  if(c.flag) S.flags[c.flag] = true;
+  updateHUD();
+  const fb = document.getElementById('feedback-box');
+  if(c.fb) { fb.textContent = '▶  ' + c.fb; fb.classList.add('visible'); }
+  setTimeout(() => {
+    if(c.next === 'result') showResult();
+    else { S.phase = c.next; renderPhase(c.next); }
+  }, c.fb ? 2800 : 800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+function updateHUD() {
+  const isPak     = CURRENT_SIDE === 'pakistan' || CURRENT_SIDE === 'dwarka_pakistan' || CURRENT_SIDE === 'trident_pakistan' || CURRENT_SIDE === 'hangor_pakistan';
+  const isDwarka  = CURRENT_CAMPAIGN === 'dwarka';
+  const isTrident = CURRENT_CAMPAIGN === 'trident';
+  const isHangor  = CURRENT_CAMPAIGN === 'hangor';
+  const ammoMax   = isDwarka ? (isPak ? 40 : 20) : isTrident ? (isPak ? 20 : 12) : isHangor ? (isPak ? 8 : 26) : (isPak ? 10 : 26);
+  document.getElementById('bar-hull').style.width  = S.hull+'%';
+  document.getElementById('bar-crew').style.width  = S.crew+'%';
+  document.getElementById('bar-ammo').style.width  = Math.min(100, S.ammo/ammoMax*100)+'%';
+  document.getElementById('bar-fuel').style.width  = S.fuel+'%';
+  document.getElementById('val-hull').textContent  = S.hull;
+  document.getElementById('val-crew').textContent  = S.crew;
+  document.getElementById('val-ammo').textContent  = S.ammo;
+  document.getElementById('val-fuel').textContent  = S.fuel;
+}
+
+function updateObjectives() {
+  const list = document.getElementById('obj-list');
+  list.innerHTML = getObjectives().map(o => {
+    const done = S.objDone.includes(o.id);
+    return `<div class="obj-item${done?' done':''}"><span class="obj-box">${done?'■':'□'}</span><span>${o.text}</span></div>`;
+  }).join('');
+}
+
+function renderTools(ids) {
+  document.getElementById('tools-list').innerHTML = ids.map(id =>
+    `<button class="tool-btn" onclick="useTool('${id}',event)">${TOOLS[id].label}</button>`).join('');
+}
+
+function useTool(id, e) {
+  document.getElementById('tool-feedback').textContent = '▶ '+TOOLS[id].info;
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active-tool'));
+  e.target.classList.add('active-tool');
+}
+
+function hide(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+function show(id){ const el=document.getElementById(id); if(el) el.style.display='flex'; }
+
+// ═══════════════════════════════════════════════════════════════
+//  RESULT SCREEN
+// ═══════════════════════════════════════════════════════════════
+function showResult() {
+  hide('screen-game');
+  const r = computeResult();
+  document.getElementById('res-title').textContent  = r.title;
+  document.getElementById('res-title').className    = 'result-title '+r.cls;
+  document.getElementById('res-body').textContent   = r.body;
+  document.getElementById('res-history').textContent = r.hist;
+  const _resPak = CURRENT_SIDE === 'pakistan' || CURRENT_SIDE === 'dwarka_pakistan' || CURRENT_SIDE === 'trident_pakistan';
+  const _resCamp = CURRENT_CAMPAIGN;
+  const _ammoLabel = _resCamp==='trident' ? (_resPak?'SHELLS LEFT':'MISSILES LEFT') : _resCamp==='dwarka' ? (_resPak?'SHELLS LEFT':'ROUNDS LEFT') : (_resPak?'TORPS LEFT':'D.CHARGES');
+  const _fuelLabel = (_resCamp==='ghazi'&&_resPak) ? 'BATTERY %' : 'FUEL %';
+  document.getElementById('res-stats').innerHTML =
+    '<div class="result-stat"><div class="result-stat-val">'+S.hull+'</div><div class="result-stat-label">HULL %</div></div>' +
+    '<div class="result-stat"><div class="result-stat-val">'+S.crew+'</div><div class="result-stat-label">CREW %</div></div>' +
+    '<div class="result-stat"><div class="result-stat-val">'+S.ammo+'</div><div class="result-stat-label">'+_ammoLabel+'</div></div>' +
+    '<div class="result-stat"><div class="result-stat-val">'+S.fuel+'</div><div class="result-stat-label">'+_fuelLabel+'</div></div>';
+  show('screen-result');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RADAR CANVAS
+// ═══════════════════════════════════════════════════════════════
+let radarAngle = 0;
+const blipLife = {};
+function drawRadar() {
+  const canvas = document.getElementById('radar-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2, r=W/2-4;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#020802'; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+  [0.25,0.5,0.75,1].forEach(f=>{ ctx.strokeStyle='rgba(40,80,40,0.45)'; ctx.lineWidth=0.8; ctx.beginPath(); ctx.arc(cx,cy,r*f,0,Math.PI*2); ctx.stroke(); });
+  ctx.strokeStyle='rgba(40,80,40,0.25)'; ctx.lineWidth=0.5;
+  ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx,cy+r); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-r,cy); ctx.lineTo(cx+r,cy); ctx.stroke();
+  for(let i=0;i<28;i++){
+    const a=radarAngle-(i/28)*Math.PI*0.55, alpha=(1-i/28)*0.16;
+    ctx.strokeStyle=`rgba(60,180,60,${alpha})`; ctx.lineWidth=r/10;
+    ctx.beginPath(); ctx.arc(cx,cy,r*0.5,a-0.04,a+0.04); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(80,220,80,0.85)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(radarAngle)*r,cy+Math.sin(radarAngle)*r); ctx.stroke();
+  (S.radarContacts||[]).forEach(c=>{
+    const px=c.x*W, py=c.y*H, angle=Math.atan2(py-cy,px-cx);
+    let diff=(radarAngle-angle)%(Math.PI*2); if(diff<0) diff+=Math.PI*2;
+    if(diff<0.12) blipLife[c.label]=80;
+    const life=blipLife[c.label]||0;
+    if(life>0){
+      blipLife[c.label]=life-1;
+      const alpha=Math.min(1,life/30);
+      ctx.fillStyle=c.type==='f'?`rgba(74,200,74,${alpha})`:c.type==='h'?`rgba(200,74,74,${alpha})`:`rgba(200,200,74,${alpha})`;
+      ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=`rgba(180,220,160,${alpha*0.7})`; ctx.font='7px Courier New';
+      ctx.fillText(c.label,px+5,py-3);
+    }
+  });
+  ctx.strokeStyle='#2a4a2a'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  radarAngle=(radarAngle+0.025)%(Math.PI*2);
+  requestAnimationFrame(drawRadar);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BRIEFING MAP CANVAS
+// ═══════════════════════════════════════════════════════════════
+let mapAnimInterval = null;
+function drawDwarkaMap() {
+  const c=document.getElementById('map-canvas'); if(!c) return;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  ctx.fillStyle='#04100a'; ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(30,60,30,0.35)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Arabian Sea context — west coast of India (right side), Pakistan upper-left
+  // India landmass (right/lower-right)
+  ctx.fillStyle='#0a1e0a';
+  ctx.beginPath();
+  ctx.moveTo(220,0); ctx.lineTo(320,0); ctx.lineTo(320,320);
+  ctx.lineTo(260,320); ctx.lineTo(220,290); ctx.lineTo(210,250);
+  ctx.lineTo(205,200); ctx.lineTo(210,150); ctx.lineTo(215,100);
+  ctx.lineTo(220,50); ctx.fill();
+  // Pakistan landmass (upper-left)
+  ctx.fillStyle='#0a1a08';
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(120,0); ctx.lineTo(115,40);
+  ctx.lineTo(100,60); ctx.lineTo(80,70); ctx.lineTo(60,65);
+  ctx.lineTo(40,55); ctx.lineTo(20,40); ctx.lineTo(0,30); ctx.fill();
+  // Labels
+  ctx.fillStyle='#3a6a3a'; ctx.font='9px Courier New';
+  ctx.fillText('PAKISTAN',18,22); ctx.fillText('INDIA',240,100);
+  ctx.fillText('ARABIAN SEA',60,180); ctx.fillText('GUJARAT',220,155);
+  ctx.fillText('KARACHI',28,58); ctx.fillText('DWARKA',168,225);
+  ctx.fillText('BOMBAY',240,280); ctx.fillText('JAMNAGAR',218,195);
+  // Key locations
+  const isPak = CURRENT_SIDE === 'dwarka_pakistan';
+  ctx.fillStyle='#cc4444'; ctx.beginPath(); ctx.arc(55,52,5,0,Math.PI*2); ctx.fill(); // Karachi
+  ctx.fillStyle='#cccc44'; ctx.beginPath(); ctx.arc(190,220,5,0,Math.PI*2); ctx.fill(); // Dwarka
+  ctx.fillStyle='#4acc4a'; ctx.beginPath(); ctx.arc(260,272,4,0,Math.PI*2); ctx.fill(); // Bombay
+  ctx.fillStyle='#44aacc'; ctx.beginPath(); ctx.arc(230,190,3,0,Math.PI*2); ctx.fill(); // Jamnagar IAF
+  const t = Date.now()/1000;
+  if (isPak) {
+    // Flotilla route Karachi → Dwarka
+    ctx.strokeStyle='#cc4444'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(55,52); ctx.bezierCurveTo(30,120,80,180,190,220); ctx.stroke();
+    ctx.setLineDash([]);
+    const fx=180+Math.sin(t)*3, fy=210+Math.cos(t*0.8)*2;
+    ctx.fillStyle='#cc4444'; ctx.font='bold 12px Courier New'; ctx.fillText('◆◆◆ FLOTILLA',fx-40,fy);
+    // Range ring around Dwarka
+    ctx.strokeStyle='rgba(200,80,80,0.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(190,220,30+Math.sin(t)*4,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#cc8844'; ctx.font='8px Courier New'; ctx.fillText('TARGET',175,242);
+  } else {
+    // India side — Bombay frigates looking north
+    ctx.strokeStyle='#cc4444'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+    ctx.beginPath(); ctx.moveTo(55,52); ctx.bezierCurveTo(30,120,80,180,190,220); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#cc4444'; ctx.font='8px Courier New'; ctx.fillText('⚠ PAK FLOTILLA',30,130);
+    const bx=252+Math.sin(t*0.6)*2, by=268+Math.cos(t*0.5)*2;
+    ctx.fillStyle='#4acc4a'; ctx.font='bold 12px Courier New'; ctx.fillText('■■ FRIGATES',bx-20,by);
+    // Bombay → Dwarka intercept line (dashed — the road not taken)
+    ctx.strokeStyle='rgba(74,170,74,0.25)'; ctx.lineWidth=1; ctx.setLineDash([2,6]);
+    ctx.beginPath(); ctx.moveTo(260,272); ctx.lineTo(190,220); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#cc8844'; ctx.font='8px Courier New'; ctx.fillText('⚠ BOMBARDMENT',150,238);
+    // IAF radius
+    ctx.strokeStyle='rgba(68,170,204,0.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(230,190,55,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#44aacc'; ctx.font='8px Courier New'; ctx.fillText('IAF RANGE',197,210);
+  }
+  ctx.strokeStyle='#1a3a1a'; ctx.lineWidth=1; ctx.setLineDash([]); ctx.strokeRect(0,0,W,H);
+}
+
+function drawTridentMap() {
+  const c=document.getElementById('map-canvas'); if(!c) return;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  ctx.fillStyle='#04100a'; ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(30,60,30,0.35)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Pakistan landmass (upper-right — Karachi/Sindh coast)
+  ctx.fillStyle='#0a1a08';
+  ctx.beginPath();
+  ctx.moveTo(200,0); ctx.lineTo(320,0); ctx.lineTo(320,80);
+  ctx.lineTo(280,90); ctx.lineTo(250,80); ctx.lineTo(230,60);
+  ctx.lineTo(210,40); ctx.lineTo(200,20); ctx.fill();
+  // India landmass (lower-right — Gujarat coast)
+  ctx.fillStyle='#0a1e0a';
+  ctx.beginPath();
+  ctx.moveTo(240,320); ctx.lineTo(320,320); ctx.lineTo(320,160);
+  ctx.lineTo(300,150); ctx.lineTo(280,155); ctx.lineTo(265,175);
+  ctx.lineTo(255,200); ctx.lineTo(245,240); ctx.lineTo(240,280); ctx.fill();
+  // Labels
+  ctx.fillStyle='#3a6a3a'; ctx.font='9px Courier New';
+  ctx.fillText('PAKISTAN',210,22); ctx.fillText('GUJARAT',258,240);
+  ctx.fillText('ARABIAN SEA',30,180); ctx.fillText('KARACHI',218,68);
+  ctx.fillText('OKHA',262,195); ctx.fillText('KEMARI',230,95);
+  // Key locations
+  ctx.fillStyle='#cc4444'; ctx.beginPath(); ctx.arc(240,62,5,0,Math.PI*2); ctx.fill(); // Karachi
+  ctx.fillStyle='#cccc44'; ctx.beginPath(); ctx.arc(268,188,4,0,Math.PI*2); ctx.fill(); // Okha
+  const isPak = CURRENT_SIDE === 'trident_pakistan';
+  const t = Date.now()/1000;
+  if (!isPak) {
+    // India side: three missile boats + approach route + missile tracks
+    ctx.strokeStyle='rgba(74,200,74,0.5)'; ctx.lineWidth=1.2; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(268,188); ctx.bezierCurveTo(180,200,120,120,240,62); ctx.stroke();
+    ctx.setLineDash([]);
+    // Missile boats (animated)
+    const bx=160, by=170;
+    const offsets=[{x:0,y:0},{x:14,y:-8},{x:-10,y:-14}];
+    offsets.forEach(o=>{
+      ctx.fillStyle='#4acc4a'; ctx.beginPath(); ctx.arc(bx+o.x,by+o.y,4,0,Math.PI*2); ctx.fill();
+    });
+    // Missile arcs (animated if post-launch)
+    ctx.strokeStyle='rgba(220,200,60,0.7)'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+    for(let i=0;i<3;i++){
+      const p=(Math.sin(t*0.8+i*0.6)*0.5+0.5);
+      ctx.beginPath(); ctx.moveTo(bx+offsets[i].x, by+offsets[i].y);
+      ctx.lineTo(bx+offsets[i].x+(240-bx)*p, by+offsets[i].y+(62-by)*p);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle='#cccc44'; ctx.font='8px Courier New'; ctx.fillText('TASK FORCE 25',60,190);
+  } else {
+    // Pakistan side: radar sweep from Karachi, contacts approaching
+    ctx.strokeStyle='rgba(200,74,74,0.4)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.arc(240,62,90,Math.PI*0.6,Math.PI*1.1); ctx.stroke();
+    ctx.setLineDash([]);
+    // Incoming contacts
+    const cx2=160,cy2=170;
+    const pulse=(Math.sin(t*2)*0.5+0.5);
+    ctx.fillStyle=`rgba(220,80,80,${0.6+pulse*0.4})`; ctx.font='9px Courier New';
+    ctx.fillText('CONTACTS',cx2-20,cy2-12);
+    [0,12,-12].forEach((ox,i)=>{
+      ctx.fillStyle=`rgba(220,100,60,${0.7+pulse*0.3})`;
+      ctx.beginPath(); ctx.arc(cx2+ox,cy2+i*8,4,0,Math.PI*2); ctx.fill();
+    });
+    // Arrow toward Karachi
+    ctx.strokeStyle='rgba(200,80,60,0.5)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx2,cy2); ctx.lineTo(240,62); ctx.stroke();
+  }
+  ctx.strokeStyle='#1a3a1a'; ctx.lineWidth=1; ctx.setLineDash([]); ctx.strokeRect(0,0,W,H);
+}
+
+function drawHangorMap() {
+  const c=document.getElementById('map-canvas'); if(!c) return;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  const t=Date.now()/1000;
+  // Background — deep ocean green-black
+  ctx.fillStyle='#02080c'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(20,50,40,0.3)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Pakistan / Makran coast — top strip
+  ctx.fillStyle='#0a1a0a';
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,68);
+  ctx.bezierCurveTo(230,72,170,62,120,70);
+  ctx.bezierCurveTo(85,74,40,66,0,70);
+  ctx.closePath(); ctx.fill();
+  // India coastline — upper right
+  ctx.fillStyle='#0a1a0a';
+  ctx.beginPath();
+  ctx.moveTo(W,0); ctx.lineTo(W,68); ctx.lineTo(W,120);
+  ctx.bezierCurveTo(W-10,135,W-18,148,W-22,160);
+  ctx.lineTo(W,160); ctx.lineTo(W,0);
+  ctx.closePath(); ctx.fill();
+  // City dots
+  ctx.fillStyle='#aa3333'; ctx.beginPath(); ctx.arc(265,56,4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#aa3333'; ctx.font='9px Courier New'; ctx.fillText('KARACHI',235,48);
+  ctx.fillStyle='#336688'; ctx.beginPath(); ctx.arc(W-18,88,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#336688'; ctx.font='8px Courier New'; ctx.fillText('BOMBAY',W-62,84);
+  // Sea label
+  ctx.fillStyle='#2a5a4a'; ctx.font='9px Courier New'; ctx.fillText('ARABIAN SEA',80,180);
+  const isPak = CURRENT_SIDE === 'hangor_pakistan';
+  // Battle area — Western Arabian Sea, south of Karachi
+  const bx=175, by=215;
+  if (isPak) {
+    // Pakistan view — Hangor stalking Kukri and Kirpan
+    const hx=bx+Math.sin(t*0.25)*3, hy=by+Math.cos(t*0.2)*2;
+    // Torpedo bearing animation (dashes streaming toward Kukri)
+    const kx=238+Math.sin(t*0.45+1)*4, ky=148+Math.cos(t*0.38)*3;
+    const kirx=252+Math.sin(t*0.38+2)*4, kiry=128+Math.cos(t*0.32)*3;
+    ctx.strokeStyle='rgba(74,180,74,0.45)'; ctx.lineWidth=1.2; ctx.setLineDash([5,7]);
+    ctx.lineDashOffset=-(t*18)%12;
+    ctx.beginPath(); ctx.moveTo(hx,hy-5); ctx.lineTo(kx,ky+4); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset=0;
+    // Range ring around Hangor
+    ctx.strokeStyle='rgba(74,180,74,0.14)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(hx,hy,58,0,Math.PI*2); ctx.stroke();
+    // Ship markers
+    ctx.fillStyle='#3acc3a'; ctx.font='bold 11px Courier New'; ctx.fillText('\u25C6 HANGOR',hx-34,hy+4);
+    ctx.fillStyle='#cc3333'; ctx.font='bold 11px Courier New'; ctx.fillText('\u25B2 KUKRI',kx-24,ky-4);
+    ctx.fillStyle='#cc5533'; ctx.font='10px Courier New';      ctx.fillText('\u25B2 KIRPAN',kirx-26,kiry-4);
+    // Depth indicator
+    ctx.fillStyle='#1a4a3a'; ctx.font='8px Courier New'; ctx.fillText('DEPTH: 45M',hx-28,hy+18);
+  } else {
+    // India view — Kirpan and Kukri on patrol, unknown contact to west
+    const kirx=bx+10, kiry=by-60;
+    const kukx=bx, kuky=by+50;
+    const pulse=(Math.sin(t*1.8)+1)*0.5;
+    // Unknown contact — pulsing to west
+    const ux=bx-108, uy=kiry-8;
+    ctx.strokeStyle=`rgba(220,220,60,${0.25+pulse*0.4})`; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(ux,uy,18+pulse*7,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle=`rgba(220,220,60,${0.5+pulse*0.4})`; ctx.font='10px Courier New';
+    ctx.fillText('? CONTACT',ux-28,uy+4);
+    // Bearing line from Kirpan to contact
+    ctx.strokeStyle='rgba(120,180,120,0.35)'; ctx.lineWidth=1; ctx.setLineDash([3,6]);
+    ctx.beginPath(); ctx.moveTo(kirx,kiry); ctx.lineTo(ux+10,uy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#3a7a5a'; ctx.font='8px Courier New';
+    ctx.fillText('BRG 265\u00B0 \u00B7 2.4km',ux-12,kiry-18);
+    // Frigate markers
+    ctx.fillStyle='#3acc3a'; ctx.font='bold 11px Courier New';
+    ctx.fillText('\u25B2 KIRPAN',kirx-28,kiry+Math.sin(t*0.4)*2);
+    ctx.fillText('\u25B2 KUKRI', kukx-22,kuky+Math.cos(t*0.35)*2);
+    // Patrol pattern dashes
+    ctx.strokeStyle='rgba(60,160,60,0.2)'; ctx.lineWidth=1; ctx.setLineDash([4,8]);
+    ctx.beginPath(); ctx.moveTo(kirx,kiry-30); ctx.lineTo(kirx,kiry+80); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.strokeStyle='#1a3a1a'; ctx.lineWidth=1; ctx.strokeRect(0,0,W,H);
+}
+
+function drawBriefingMap() {
+  if (CURRENT_CAMPAIGN === 'dwarka')   { drawDwarkaMap();   return; }
+  if (CURRENT_CAMPAIGN === 'trident')  { drawTridentMap();  return; }
+  if (CURRENT_CAMPAIGN === 'hangor')   { drawHangorMap();   return; }
+  const c=document.getElementById('map-canvas'); if(!c) return;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  ctx.fillStyle='#04100a'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(30,60,30,0.35)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // India landmass
+  ctx.fillStyle='#0a1e0a'; ctx.beginPath();
+  ctx.moveTo(70,0);ctx.lineTo(190,0);ctx.lineTo(195,55);ctx.lineTo(210,100);ctx.lineTo(200,155);
+  ctx.lineTo(185,210);ctx.lineTo(170,255);ctx.lineTo(160,295);ctx.lineTo(152,320);
+  ctx.lineTo(138,280);ctx.lineTo(122,235);ctx.lineTo(105,190);ctx.lineTo(85,145);ctx.lineTo(65,95);ctx.fill();
+  // Labels
+  ctx.fillStyle='#3a6a3a'; ctx.font='9px Courier New';
+  ctx.fillText('INDIA',105,130); ctx.fillText('ARABIAN SEA',10,190); ctx.fillText('BAY OF BENGAL',205,155);
+  ctx.fillText('KARACHI',18,38); ctx.fillText('VISAKHAPATNAM',202,195); ctx.fillText('CALCUTTA',218,80);
+  // Dots
+  const isPak = CURRENT_SIDE === 'pakistan';
+  ctx.fillStyle='#cc4444'; ctx.beginPath(); ctx.arc(35,32,4,0,Math.PI*2); ctx.fill(); // Karachi
+  ctx.fillStyle='#cccc44'; ctx.beginPath(); ctx.arc(215,190,4,0,Math.PI*2); ctx.fill(); // Visak
+  ctx.fillStyle='#4acc4a'; ctx.beginPath(); ctx.arc(230,72,4,0,Math.PI*2); ctx.fill(); // Calcutta
+  // Route lines
+  const t = Date.now()/1000;
+  if(isPak) {
+    ctx.strokeStyle='#cc4444'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(35,32); ctx.bezierCurveTo(15,180,95,310,215,190); ctx.stroke();
+    ctx.setLineDash([]);
+    const gx=205+Math.sin(t)*3, gy=210+Math.cos(t*0.7)*2;
+    ctx.fillStyle='#cc4444'; ctx.font='bold 12px Courier New'; ctx.fillText('◆ GHAZI',gx,gy);
+  } else {
+    ctx.strokeStyle='#cc4444'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+    ctx.beginPath(); ctx.moveTo(35,32); ctx.bezierCurveTo(15,180,95,310,215,190); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#4acc4a'; ctx.font='bold 12px Courier New'; ctx.fillText('✦ VIKRANT',222,85);
+    const rx=205+Math.sin(t*0.5)*2, ry=195+Math.cos(t*0.4)*2;
+    ctx.fillStyle='#44aacc'; ctx.font='bold 12px Courier New'; ctx.fillText('■ RAJPUT',rx-40,ry);
+    ctx.fillStyle='rgba(200,50,50,0.3)'; ctx.beginPath();
+    ctx.arc(215,190,20,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(200,50,50,0.6)'; ctx.lineWidth=1; ctx.beginPath();
+    ctx.arc(215,190,20+Math.sin(t*2)*3,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#cc8844'; ctx.font='8px Courier New'; ctx.fillText('⚠ MINEFIELD',192,215);
+  }
+  ctx.strokeStyle='#1a3a1a'; ctx.lineWidth=1; ctx.setLineDash([]); ctx.strokeRect(0,0,W,H);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LOADING SEQUENCE
+// ═══════════════════════════════════════════════════════════════
+const LOAD_STEPS = [
+  [10,'LOADING NAVAL REGISTRY...'], [25,'READING FLEET DISPOSITIONS...'],
+  [45,'CALIBRATING SONAR ARRAYS...'], [62,'LOADING TORPEDO DATA COMPUTER...'],
+  [78,'DECRYPTING MISSION ORDERS...'], [90,'VERIFYING CREW MANIFEST...'],
+  [100,'TACTICAL SYSTEMS ONLINE']
+];
+let loadIdx = 0;
+function doLoad() {
+  if(loadIdx >= LOAD_STEPS.length){ setTimeout(()=>{ hide('screen-loading'); show('screen-campaign'); }, 500); return; }
+  const [pct,label] = LOAD_STEPS[loadIdx++];
+  document.getElementById('load-bar').style.width = pct+'%';
+  document.getElementById('load-label').textContent = label;
+  setTimeout(doLoad, 300+Math.random()*200);
+}
+window.addEventListener('load', ()=> setTimeout(doLoad, 700));
+</script>
+</body>
+</html>
